@@ -1,0 +1,18 @@
+# Quiz App BD — bdapps PHP backend · Apache config
+
+# Friendly URL support — POST /send_otp → /send_otp.php
+RewriteEngine On
+RewriteCond %{REQUEST_METHOD} =POST
+RewriteRule ^(send_otp|verify_otp|check_subscription|subscribe|unsubscribe)$ $1.php [L,QSA]
+
+# Categories catalog is GET-only and cacheable for 5 minutes.
+RewriteCond %{REQUEST_METHOD} =GET
+RewriteRule ^categories$ categories.php [L,QSA]
+
+# Block direct access to log files
+<FilesMatch "\.(log|txt)$">
+    Require all denied
+</FilesMatch>
+
+# Disable directory listing
+Options -Indexes

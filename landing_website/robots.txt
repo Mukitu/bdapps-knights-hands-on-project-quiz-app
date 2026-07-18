@@ -1,0 +1,6 @@
+# Quiz App BD — Landing Site
+User-agent: *
+Allow: /
+Disallow: /apk/
+
+Sitemap: https://quiz.skillproof.top/sitemap.xml

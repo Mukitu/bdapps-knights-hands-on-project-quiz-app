@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#10B981" />
+  <title>Premium Dashboard · Quiz App BD</title>
+  <meta name="description" content="Your Quiz App BD premium dashboard. Download the APK and manage your subscription." />
+  <meta name="robots" content="noindex, nofollow" />
+
+  <!-- Open Graph -->
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Quiz App BD — Premium Dashboard" />
+  <meta property="og:description" content="Download the APK and manage your subscription." />
+
+  <!-- Favicons -->
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/logo.png" />
+  <link rel="apple-touch-icon" href="assets/logo.png" />
+
+  <!-- Styles -->
+  <link rel="stylesheet" href="css/styles.css" />
+  <link rel="stylesheet" href="css/dashboard.css" />
+  <link rel="preconnect" href="https://api.skillproof.top" />
+</head>
+<body>
+
+<!-- ====== HEADER / NAV ====== -->
+<header class="site-header is-scrolled" id="siteHeader">
+  <div class="container nav-wrap">
+    <a href="/" class="brand" aria-label="Quiz App BD home">
+      <img src="assets/logo.png" alt="Quiz App BD" width="40" height="40" />
+      <span class="brand-text">Quiz App <span class="brand-accent">BD</span></span>
+    </a>
+
+    <div class="nav-cta">
+      <span class="dash-pill" id="statusPill">
+        <span class="dot dot-emerald"></span>
+        <span id="statusPillText">Premium Active</span>
+      </span>
+      <button id="logoutBtn" class="btn btn-ghost btn-sm" type="button">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+          <polyline points="16 17 21 12 16 7" />
+          <line x1="21" y1="12" x2="9" y2="12" />
+        </svg>
+        Sign out
+      </button>
+    </div>
+  </div>
+</header>
+
+<!-- ====== HERO / WELCOME ====== -->
+<section class="dash-hero">
+  <div class="hero-bg" aria-hidden="true">
+    <span class="blob blob-emerald"></span>
+    <span class="blob blob-blue"></span>
+  </div>
+
+  <div class="container dash-hero-grid">
+    <div class="dash-hero-copy">
+      <span class="eyebrow">🇧🇩 Welcome to your dashboard</span>
+      <h1 class="dash-hero-title">
+        You're a <span class="text-gradient">Premium Member</span>
+      </h1>
+      <p class="dash-hero-sub" id="welcomeMsg">
+        Your BDApps subscription is verified and active. Download the latest
+        APK below — the file is hosted at <code>/apk/QuizAppBD.apk</code> and
+        is only available to verified subscribers.
+      </p>
+    </div>
+
+    <div class="premium-card">
+      <div class="premium-card-bg" aria-hidden="true"></div>
+      <div class="premium-card-icon">👑</div>
+      <div class="premium-card-meta">
+        <span class="badge-row">
+          <span class="badge badge-emerald">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
+              <polyline points="22 4 12 14.01 9 11.01" />
+            </svg>
+            BDApps Verified
+          </span>
+          <span class="badge badge-gold">★ Premium Member</span>
+        </span>
+        <h2 id="dashCardTitle">Quiz App BD</h2>
+        <p class="premium-card-sub" id="dashCardSub">Subscription active — enjoy unlimited quizzes.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ====== MAIN DASHBOARD ====== -->
+<main class="section section-alt">
+  <div class="container dash-grid">
+
+    <!-- Profile + subscription -->
+    <article class="dash-card glass-panel">
+      <header class="dash-card-head">
+        <div class="dash-card-icon dash-card-icon-profile">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+            <circle cx="12" cy="7" r="4" />
+          </svg>
+        </div>
+        <div>
+          <h3>Profile &amp; Subscription</h3>
+          <p>The mobile number you subscribed with.</p>
+        </div>
+      </header>
+
+      <ul class="info-list">
+        <li>
+          <span class="info-label">Subscriber Number</span>
+          <span class="info-value" id="infoMobile">+880 ••••••••</span>
+        </li>
+        <li>
+          <span class="info-label">Subscriber ID</span>
+          <span class="info-value mono" id="infoSubscriberId">tel:••••••••••</span>
+        </li>
+        <li>
+          <span class="info-label">Subscription Status</span>
+          <span class="info-value">
+            <span class="badge badge-emerald" id="infoStatusBadge">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="20 6 9 17 4 12" />
+              </svg>
+              <span id="infoStatusText">REGISTERED</span>
+            </span>
+          </span>
+        </li>
+        <li>
+          <span class="info-label">Verified On</span>
+          <span class="info-value" id="infoVerifiedAt">—</span>
+        </li>
+        <li>
+          <span class="info-label">Verified Via</span>
+          <span class="info-value" id="infoSource">—</span>
+        </li>
+      </ul>
+    </article>
+
+    <!-- APK card -->
+    <article class="dash-card glass-panel dash-card-apk">
+      <header class="dash-card-head">
+        <div class="dash-card-icon dash-card-icon-apk">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+            <polyline points="7 10 12 15 17 10" />
+            <line x1="12" y1="15" x2="12" y2="3" />
+          </svg>
+        </div>
+        <div>
+          <h3>Download APK</h3>
+          <p>Latest release build, R8-optimised.</p>
+        </div>
+      </header>
+
+      <div class="apk-meta">
+        <div class="apk-meta-item">
+          <span class="info-label">APK Version</span>
+          <span class="info-value" id="apkVersion">1.0.0</span>
+        </div>
+        <div class="apk-meta-item">
+          <span class="info-label">Last Updated</span>
+          <span class="info-value" id="apkUpdated">—</span>
+        </div>
+        <div class="apk-meta-item">
+          <span class="info-label">Size</span>
+          <span class="info-value" id="apkSize">~59 MB</span>
+        </div>
+      </div>
+
+      <a href="apk/QuizAppBD.apk" id="downloadApkBtn" class="btn btn-primary btn-block btn-lg" download>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+          <polyline points="7 10 12 15 17 10" />
+          <line x1="12" y1="15" x2="12" y2="3" />
+        </svg>
+        Download APK
+      </a>
+
+      <p class="dash-note" id="downloadNote">
+        The download button is only visible to verified subscribers. After
+        installing, the app will re-verify your subscription on every launch.
+      </p>
+    </article>
+
+    <!-- Actions card -->
+    <article class="dash-card glass-panel dash-card-actions">
+      <header class="dash-card-head">
+        <div class="dash-card-icon dash-card-icon-actions">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3" />
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h0a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h0a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v0a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+          </svg>
+        </div>
+        <div>
+          <h3>Manage Subscription</h3>
+          <p>Update, unsubscribe, or return to the home page.</p>
+        </div>
+      </header>
+
+      <div class="action-stack">
+        <a href="/" id="backHome" class="btn btn-ghost btn-block">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="19" y1="12" x2="5" y2="12" />
+            <polyline points="12 19 5 12 12 5" />
+          </svg>
+          Back Home
+        </a>
+        <button id="verifyBtn" type="button" class="btn btn-ghost btn-block">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="23 4 23 10 17 10" />
+            <polyline points="1 20 1 14 7 14" />
+            <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15" />
+          </svg>
+          Re-check status with server
+        </button>
+        <button id="unsubBtn" type="button" class="btn btn-danger btn-block">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="10" />
+            <line x1="15" y1="9" x2="9" y2="15" />
+            <line x1="9" y1="9" x2="15" y2="15" />
+          </svg>
+          One-click unsubscribe
+        </button>
+      </div>
+
+      <div class="dash-status" id="dashStatus" hidden></div>
+    </article>
+  </div>
+</main>
+
+<!-- ====== CONFIRM MODAL ====== -->
+<dialog id="confirmModal" class="dash-modal">
+  <form method="dialog" class="dash-modal-form">
+    <h3>Cancel your subscription?</h3>
+    <p id="confirmText">
+      We will unsubscribe <strong id="confirmMobile">your number</strong> from
+      Quiz App BD. The dashboard will lock immediately afterwards.
+    </p>
+    <div class="dash-modal-actions">
+      <button value="cancel" class="btn btn-ghost" type="submit">Keep subscription</button>
+      <button value="confirm" id="confirmUnsubBtn" class="btn btn-danger" type="submit">
+        Yes, unsubscribe
+      </button>
+    </div>
+  </form>
+</dialog>
+
+<!-- ====== TOAST ====== -->
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<!-- ====== SCRIPTS ====== -->
+<script src="js/dashboard.js" defer></script>
+</body>
+</html>

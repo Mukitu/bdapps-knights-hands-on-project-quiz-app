@@ -1,0 +1,813 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#10B981" />
+  <title>Quiz App BD — Sharpen Your Mind, One Question at a Time</title>
+  <meta name="description" content="Quiz App BD — the premium Bangladeshi quiz app for math, science, history, sports & more. AI-powered questions, leaderboards, achievements. Subscribe via mobile number, no login, no signup." />
+  <meta name="keywords" content="quiz app bangladesh, bd quiz, quiz app bd, ai quiz, mobile quiz, quiz bdapps, quiz subscription" />
+  <meta name="author" content="SkillProof" />
+  <meta name="robots" content="index, follow" />
+
+  <!-- Open Graph / Facebook -->
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://quiz.skillproof.top/" />
+  <meta property="og:title" content="Quiz App BD — Premium Mobile Quiz Experience" />
+  <meta property="og:description" content="AI-powered quiz app. 10+ categories. Bangladesh's premium quiz platform. Subscribe with your mobile number — no password needed." />
+  <meta property="og:image" content="https://quiz.skillproof.top/assets/social.png" />
+
+  <!-- Twitter -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:url" content="https://quiz.skillproof.top/" />
+  <meta name="twitter:title" content="Quiz App BD — Premium Mobile Quiz Experience" />
+  <meta name="twitter:description" content="AI-powered quiz app. 10+ categories. Subscribe with your mobile number — no password needed." />
+  <meta name="twitter:image" content="https://quiz.skillproof.top/assets/social.png" />
+
+  <!-- Canonical -->
+  <link rel="canonical" href="https://quiz.skillproof.top/" />
+
+  <!-- PWA manifest -->
+  <link rel="manifest" href="site.webmanifest" />
+
+  <!-- Favicons -->
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/logo.png" />
+  <link rel="apple-touch-icon" href="assets/logo.png" />
+
+  <!-- Preconnect to backend API for fastest possible OTP calls -->
+  <link rel="preconnect" href="https://api.skillproof.top" />
+
+  <!-- Styles -->
+  <link rel="stylesheet" href="css/styles.css" />
+  <link rel="stylesheet" href="css/subscribe.css" />
+
+  <!-- Structured data: SoftwareApplication -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "MobileApplication",
+    "name": "Quiz App BD",
+    "operatingSystem": "ANDROID",
+    "applicationCategory": "EducationalApplication",
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "BDT" },
+    "description": "Premium Bangladeshi quiz app with 10+ categories and AI-generated questions.",
+    "aggregateRating": { "@type": "AggregateRating", "ratingValue": "4.8", "ratingCount": "1240" },
+    "downloadUrl": "https://quiz.skillproof.top/apk/QuizAppBD.apk",
+    "image": "https://quiz.skillproof.top/assets/social.png"
+  }
+  </script>
+</head>
+<body>
+
+<!-- ====== HEADER / NAV ====== -->
+<header class="site-header" id="siteHeader">
+  <div class="container nav-wrap">
+    <a href="#hero" class="brand" aria-label="Quiz App BD home">
+      <img src="assets/logo.png" alt="Quiz App BD" width="40" height="40" />
+      <span class="brand-text">Quiz App <span class="brand-accent">BD</span></span>
+    </a>
+
+    <nav class="nav-links" id="primaryNav" aria-label="Primary">
+      <a href="#about">About</a>
+      <a href="#features">Features</a>
+      <a href="#categories">Categories</a>
+      <a href="#screenshots">Screenshots</a>
+      <a href="#subscribe">Subscribe</a>
+      <a href="#faq">FAQ</a>
+      <a href="#contact">Contact</a>
+    </nav>
+
+    <div class="nav-cta">
+      <a href="#subscribe" class="btn btn-ghost btn-sm">Subscribe</a>
+      <a href="#subscribe" id="downloadBtn" class="btn btn-primary btn-sm" data-download-locked>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+          <polyline points="7 10 12 15 17 10" />
+          <line x1="12" y1="15" x2="12" y2="3" />
+        </svg>
+        Download APK
+      </a>
+      <button class="nav-toggle" id="navToggle" aria-label="Toggle navigation" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<!-- ====== HERO ====== -->
+<section class="hero" id="hero">
+  <div class="hero-bg" aria-hidden="true">
+    <span class="blob blob-emerald"></span>
+    <span class="blob blob-blue"></span>
+    <span class="blob blob-soft"></span>
+  </div>
+
+  <div class="container hero-grid">
+    <div class="hero-copy">
+      <span class="eyebrow">🇧🇩 Made in Bangladesh • Powered by AI</span>
+      <h1 class="hero-title">
+        Sharpen Your Mind, <br />
+        <span class="text-gradient">One Question at a Time.</span>
+      </h1>
+      <p class="hero-sub">
+        Quiz App BD is the premium mobile quiz experience built for curious Bangladeshis.
+        10+ categories, AI-generated questions, real-time leaderboards and rich
+        achievement system — all unlocked with a single mobile number. No login,
+        no signup, no password.
+      </p>
+
+      <div class="hero-actions">
+        <a href="#subscribe" class="btn btn-primary btn-lg">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+          </svg>
+          Subscribe Now
+        </a>
+        <a href="#subscribe" id="heroDownload" class="btn btn-ghost btn-lg" data-download-locked>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+            <polyline points="7 10 12 15 17 10" />
+            <line x1="12" y1="15" x2="12" y2="3" />
+          </svg>
+          Download APK
+        </a>
+      </div>
+
+      <ul class="hero-trust" role="list">
+        <li><span class="dot dot-emerald"></span> BDApps verified subscription</li>
+        <li><span class="dot dot-emerald"></span> 1,200+ active players</li>
+        <li><span class="dot dot-emerald"></span> 4.8★ average rating</li>
+      </ul>
+    </div>
+
+    <div class="hero-visual" aria-hidden="true">
+      <div class="phone-frame">
+        <div class="phone-screen">
+          <img src="assets/banner.png" alt="Quiz App BD preview" loading="eager" />
+        </div>
+        <div class="float-card float-card-1">
+          <div class="float-icon">🏆</div>
+          <div>
+            <strong>+30 XP</strong>
+            <span>Math Wizard</span>
+          </div>
+        </div>
+        <div class="float-card float-card-2">
+          <div class="float-icon">🔥</div>
+          <div>
+            <strong>7-day streak</strong>
+            <span>Keep going!</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ====== ABOUT ====== -->
+<section class="section" id="about">
+  <div class="container about-grid">
+    <div class="about-copy">
+      <span class="section-eyebrow">About Quiz App BD</span>
+      <h2 class="section-title">A premium quiz experience built for Bangladesh.</h2>
+      <p class="section-lead">
+        Quiz App BD turns your five-minute break into a brain workout. Choose from
+        ten curated categories — math, science, history, geography, sports,
+        entertainment, art, technology, music and general knowledge — and let our
+        AI craft fresh, explanation-rich questions tailored to your level.
+      </p>
+      <p class="section-lead">
+        Climb the global leaderboard, unlock achievements and share your streak
+        with friends. Everything runs on the official BDApps billing, so you
+        subscribe the same way you top up your mobile balance — by mobile number
+        + one-time PIN.
+      </p>
+
+      <div class="about-stats" role="list">
+        <div class="stat-card" role="listitem">
+          <div class="stat-num">10+</div>
+          <div class="stat-label">Curated categories</div>
+        </div>
+        <div class="stat-card" role="listitem">
+          <div class="stat-num">150+</div>
+          <div class="stat-label">Questions ready</div>
+        </div>
+        <div class="stat-card" role="listitem">
+          <div class="stat-num">AI</div>
+          <div class="stat-label">Powered explanations</div>
+        </div>
+        <div class="stat-card" role="listitem">
+          <div class="stat-num">24/7</div>
+          <div class="stat-label">Live leaderboard</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="about-visual">
+      <img src="assets/feature-graphic.png" alt="Quiz App BD on an Android device" loading="lazy" />
+    </div>
+  </div>
+</section>
+
+<!-- ====== SUBSCRIBE ======
+     Positioned right after the About section (and above Features /
+     Categories / Screenshots) so first-time visitors immediately see the
+     primary conversion path: enter mobile → OTP → premium dashboard.
+     The flow is also exposed via the in-page nav anchor #subscribe. -->
+<section class="section section-alt" id="subscribe">
+  <div class="container subscribe-wrap">
+    <div class="subscribe-card">
+      <div class="subscribe-art" aria-hidden="true">
+        <div class="subscribe-blob subscribe-blob-1"></div>
+        <div class="subscribe-blob subscribe-blob-2"></div>
+        <div class="subscribe-emoji">✨</div>
+      </div>
+
+      <span class="section-eyebrow">Premium</span>
+      <h2 class="section-title">Activate your plan 2tk + vat per day</h2>
+      <p class="section-lead center">
+        Enter your Bangladeshi mobile number. We'll send a one-time PIN. Verify
+        it, and your <strong>Quiz App BD</strong> APK unlocks instantly.
+      </p>
+
+      <!-- Step 1: Mobile -->
+      <div class="step step-active" id="step1" data-step="1">
+        <div class="step-head">
+          <span class="step-badge">1</span>
+          <h3>Enter your mobile number</h3>
+        </div>
+        <form id="otpRequestForm" novalidate>
+          <label for="mobileInput" class="visually-hidden">Mobile number</label>
+          <div class="input-row">
+            <span class="input-prefix">+880</span>
+            <input
+              id="mobileInput"
+              type="tel"
+              inputmode="numeric"
+              pattern="1[3-9][0-9]{8}"
+              maxlength="10"
+              placeholder="1XXXXXXXXX"
+              autocomplete="tel-national"
+              required
+              aria-describedby="mobileHint"
+            />
+          </div>
+          <small id="mobileHint" class="form-hint">10 digits, no leading 0. e.g. <b>18XXXXXXXX</b></small>
+          <button type="submit" id="requestOtpBtn" class="btn btn-primary btn-block">
+            <span class="btn-label">Request OTP</span>
+            <span class="btn-spinner" hidden></span>
+          </button>
+          <p class="form-error" id="step1Error" role="alert" aria-live="polite"></p>
+        </form>
+      </div>
+
+      <!-- Step 2: OTP -->
+      <div class="step" id="step2" data-step="2">
+        <div class="step-head">
+          <span class="step-badge">2</span>
+          <h3>Enter the 6-digit code</h3>
+        </div>
+        <form id="otpVerifyForm" novalidate>
+          <label for="otpInput" class="visually-hidden">6-digit OTP</label>
+          <input
+            id="otpInput"
+            type="text"
+            inputmode="numeric"
+            pattern="[0-9]{6}"
+            maxlength="6"
+            placeholder="------"
+            autocomplete="one-time-code"
+            required
+            class="otp-input"
+          />
+          <small class="form-hint">
+            Sent to <strong id="otpSentTo">+880 ••••••••</strong>
+            <button type="button" id="resendBtn" class="link-btn">Resend</button>
+          </small>
+          <button type="submit" id="verifyOtpBtn" class="btn btn-primary btn-block">
+            <span class="btn-label">Verify &amp; activate</span>
+            <span class="btn-spinner" hidden></span>
+          </button>
+          <p class="form-error" id="step2Error" role="alert" aria-live="polite"></p>
+        </form>
+      </div>
+
+      <!-- Step 3: Success / handoff to dashboard -->
+      <div class="step" id="step3" data-step="3">
+        <div class="success-state">
+          <div class="success-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="20 6 9 17 4 12" />
+            </svg>
+          </div>
+          <h3>Subscription activated!</h3>
+          <p id="successMessage">
+            Your premium access is live. The dashboard (where the APK
+            download and unsubscribe button live) will open in a moment…
+          </p>
+          <!--
+            The APK download button NEVER lives on the landing page per
+            the threat model — even after activation. This CTA sends the
+            user to /dashboard.html where the only real APK download
+            anchor lives. It also serves as a fallback if the auto-
+            redirect is blocked (e.g. strict popup policies, JS errors).
+          -->
+          <a href="/dashboard.html" id="successRedirectBtn" class="btn btn-primary btn-lg">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 12h18" />
+              <path d="M13 5l7 7-7 7" />
+            </svg>
+            Open my dashboard
+          </a>
+          <p class="form-hint">
+            If nothing happens, tap the button above. Your download and
+            subscription controls are waiting for you on the dashboard.
+          </p>
+        </div>
+      </div>
+
+      <div class="subscribe-meta">
+        <span class="meta-item">🔒 BDApps official</span>
+        <span class="meta-divider" aria-hidden="true">•</span>
+        <span class="meta-item">Cancel anytime</span>
+      </div>
+    </div>
+
+    <!-- Subscriber dashboard CTA -->
+    <!--
+      Only renders for users who have an active session in this browser
+      tab (i.e. they already went through the OTP flow on this device),
+      OR for users whose cached mobile number can be server-verified as
+      REGISTERED. Clicking sends them to /dashboard.html where one-click
+      unsubscribe lives. Fresh visitors never see this card.
+    -->
+    <aside class="subscriber-cta" id="subscriberCta" hidden>
+      <div class="subscriber-cta-head">
+        <span class="subscriber-cta-badge">Premium</span>
+        <h3>Already subscribed?</h3>
+        <p>
+          You're verified as a subscriber on this device. Tap below to open
+          your dashboard and manage your subscription.
+        </p>
+      </div>
+      <a href="/dashboard.html" id="subscriberCtaBtn" class="btn btn-primary btn-block">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M3 12h18" />
+          <path d="M13 5l7 7-7 7" />
+        </svg>
+        Open subscriber dashboard
+      </a>
+    </aside>
+  </div>
+</section>
+
+<!-- ====== FEATURES ====== -->
+<section class="section section-alt" id="features">
+  <div class="container">
+    <div class="section-head">
+      <span class="section-eyebrow">Features</span>
+      <h2 class="section-title">Everything you need to actually learn.</h2>
+      <p class="section-lead center">
+        Premium features, designed end-to-end for the way Bangladeshi mobile users
+        play.
+      </p>
+    </div>
+
+    <div class="features-grid">
+      <article class="feature-card">
+        <div class="feature-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" />
+          </svg>
+        </div>
+        <h3>AI-Generated Questions</h3>
+        <p>Powered by Gemini 2.5 Flash — every session feels fresh, with explanations for every answer.</p>
+      </article>
+
+      <article class="feature-card">
+        <div class="feature-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+          </svg>
+        </div>
+        <h3>One Mobile Number, Done</h3>
+        <p>Subscribe with your BD mobile number and PIN. No email, no password, no signup forms.</p>
+      </article>
+
+      <article class="feature-card">
+        <div class="feature-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6M18 9h1.5a2.5 2.5 0 0 0 0-5H18M4 22h16M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22M18 2H6v7a6 6 0 0 0 12 0V2Z" />
+          </svg>
+        </div>
+        <h3>Real Leaderboards</h3>
+        <p>Fight for the global top spot. Filter by daily, weekly or all-time rankings.</p>
+      </article>
+
+      <article class="feature-card">
+        <div class="feature-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="8" r="6" /><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11" />
+          </svg>
+        </div>
+        <h3>Achievements</h3>
+        <p>Unlock badges for streaks, perfect runs, top-3 finishes and category mastery.</p>
+      </article>
+
+      <article class="feature-card">
+        <div class="feature-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10" /><polyline points="12 6 12 12 16 14" />
+          </svg>
+        </div>
+        <h3>15-Second Timer Mode</h3>
+        <p>Snappy gameplay that rewards both knowledge and quick thinking.</p>
+      </article>
+
+      <article class="feature-card">
+        <div class="feature-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="5" y="2" width="14" height="20" rx="2" ry="2" /><line x1="12" y1="18" x2="12" y2="18" />
+          </svg>
+        </div>
+        <h3>Offline-Tolerant</h3>
+        <p>Your profile, streak and last-quiz state survive weak connections and signal drops.</p>
+      </article>
+
+      <article class="feature-card">
+        <div class="feature-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" />
+          </svg>
+        </div>
+        <h3>Shareable Streak Cards</h3>
+        <p>Build beautiful share cards from your results and post them anywhere in one tap.</p>
+      </article>
+
+      <article class="feature-card">
+        <div class="feature-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" /><polyline points="22 4 12 14.01 9 11.01" />
+          </svg>
+        </div>
+        <h3>BDApps Official Billing</h3>
+        <p>Billed the same way you recharge your mobile balance. Cancel anytime.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ====== CATEGORIES ====== -->
+<section class="section" id="categories">
+  <div class="container">
+    <div class="section-head">
+      <span class="section-eyebrow">Categories</span>
+      <h2 class="section-title">Pick a topic. We bring the questions.</h2>
+      <p class="section-lead center">
+        From chalkboard math to championship trivia — ten categories curated for
+        Bangladesh's curious.
+      </p>
+    </div>
+
+    <div class="categories-grid">
+      <a class="category-card" style="--card-color:#2563EB" href="#subscribe">
+        <img src="assets/mathematics.jpg" alt="Mathematics" loading="lazy" />
+        <div class="cat-overlay">
+          <h3>Mathematics</h3>
+          <p>12 questions</p>
+        </div>
+      </a>
+      <a class="category-card" style="--card-color:#10B981" href="#subscribe">
+        <img src="assets/science.jpg" alt="Science & Nature" loading="lazy" />
+        <div class="cat-overlay">
+          <h3>Science &amp; Nature</h3>
+          <p>15 questions</p>
+        </div>
+      </a>
+      <a class="category-card" style="--card-color:#F59E0B" href="#subscribe">
+        <img src="assets/history.jpg" alt="History" loading="lazy" />
+        <div class="cat-overlay">
+          <h3>History</h3>
+          <p>14 questions</p>
+        </div>
+      </a>
+      <a class="category-card" style="--card-color:#8B5CF6" href="#subscribe">
+        <img src="assets/geography.jpg" alt="Geography" loading="lazy" />
+        <div class="cat-overlay">
+          <h3>Geography</h3>
+          <p>11 questions</p>
+        </div>
+      </a>
+      <a class="category-card" style="--card-color:#EF4444" href="#subscribe">
+        <img src="assets/sports.jpg" alt="Sports" loading="lazy" />
+        <div class="cat-overlay">
+          <h3>Sports</h3>
+          <p>16 questions</p>
+        </div>
+      </a>
+      <a class="category-card" style="--card-color:#EC4899" href="#subscribe">
+        <img src="assets/entertainment.jpg" alt="Entertainment" loading="lazy" />
+        <div class="cat-overlay">
+          <h3>Entertainment</h3>
+          <p>18 questions</p>
+        </div>
+      </a>
+      <a class="category-card" style="--card-color:#6366F1" href="#subscribe">
+        <img src="assets/art.jpg" alt="Art & Literature" loading="lazy" />
+        <div class="cat-overlay">
+          <h3>Art &amp; Literature</h3>
+          <p>13 questions</p>
+        </div>
+      </a>
+      <a class="category-card" style="--card-color:#14B8A6" href="#subscribe">
+        <img src="assets/technology.jpg" alt="Technology" loading="lazy" />
+        <div class="cat-overlay">
+          <h3>Technology</h3>
+          <p>17 questions</p>
+        </div>
+      </a>
+      <a class="category-card" style="--card-color:#EAB308" href="#subscribe">
+        <img src="assets/music.jpg" alt="Music" loading="lazy" />
+        <div class="cat-overlay">
+          <h3>Music</h3>
+          <p>14 questions</p>
+        </div>
+      </a>
+      <a class="category-card" style="--card-color:#78716C" href="#subscribe">
+        <img src="assets/general.jpg" alt="General Knowledge" loading="lazy" />
+        <div class="cat-overlay">
+          <h3>General Knowledge</h3>
+          <p>20 questions</p>
+        </div>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ====== SCREENSHOTS ====== -->
+<section class="section section-alt" id="screenshots">
+  <div class="container">
+    <div class="section-head">
+      <span class="section-eyebrow">Screenshots</span>
+      <h2 class="section-title">A glimpse inside the app.</h2>
+      <p class="section-lead center">
+        Built with material 3, ribbon animations and a premium glassmorphic UI.
+      </p>
+    </div>
+
+    <div class="screenshots-grid">
+      <figure class="screenshot-figure">
+        <div class="phone-frame phone-sm glow-emerald">
+          <div class="phone-screen">
+            <img src="assets/screenshot-1.jpeg" alt="Quiz App BD — Leaderboard view" loading="lazy" />
+          </div>
+        </div>
+        <figcaption>Leaderboard</figcaption>
+      </figure>
+      <figure class="screenshot-figure">
+        <div class="phone-frame phone-sm glow-blue">
+          <div class="phone-screen">
+            <img src="assets/screenshot-2.jpeg" alt="Quiz App BD — Profile with XP progress" loading="lazy" />
+          </div>
+        </div>
+        <figcaption>Profile &amp; XP</figcaption>
+      </figure>
+      <figure class="screenshot-figure">
+        <div class="phone-frame phone-sm glow-amber">
+          <div class="phone-screen">
+            <img src="assets/screenshot-3.jpeg" alt="Quiz App BD — bdapps subscription screen" loading="lazy" />
+          </div>
+        </div>
+        <figcaption>BDApps Subscribe</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<!-- ====== FAQ ====== -->
+<section class="section section-alt" id="faq">
+  <div class="container faq-wrap">
+    <div class="section-head">
+      <span class="section-eyebrow">FAQ</span>
+      <h2 class="section-title">Common questions, answered.</h2>
+    </div>
+
+    <div class="faq-list">
+      <details class="faq-item" open>
+        <summary>
+          <span>How does subscription billing work?</span>
+          <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="6 9 12 15 18 9" />
+          </svg>
+        </summary>
+        <div class="faq-body">
+          <p>
+            We use the official BDApps subscription platform — the same system your mobile
+            operator uses for ringtone and caller-tune subscriptions. The charge appears on
+            your mobile bill or prepaid balance. No credit card required.
+          </p>
+        </div>
+      </details>
+
+      <details class="faq-item">
+        <summary>
+          <span>Do I need to sign up or create an account?</span>
+          <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="6 9 12 15 18 9" />
+          </svg>
+        </summary>
+        <div class="faq-body">
+          <p>
+            No. Quiz App BD uses your mobile number as the only identity. There is no
+            email, password, signup form or social login — just one number, one PIN.
+          </p>
+        </div>
+      </details>
+
+      <details class="faq-item">
+        <summary>
+          <span>Can I unsubscribe at any time?</span>
+          <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="6 9 12 15 18 9" />
+          </svg>
+        </summary>
+        <div class="faq-body">
+          <p>
+            Yes. Open your <a href="/dashboard.html">subscriber dashboard</a>
+            and tap <strong>Unsubscribe</strong> for a one-click cancellation, or
+            dial <code>*121*1#</code> from your mobile. Your subscription is
+            cancelled instantly and dashboard access is revoked the next time
+            the app checks.
+          </p>
+        </div>
+      </details>
+
+      <details class="faq-item">
+        <summary>
+          <span>What happens if I switch phones?</span>
+          <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="6 9 12 15 18 9" />
+          </svg>
+        </summary>
+        <div class="faq-body">
+          <p>
+            Subscription lives on the operator side, not the device. Install the APK on
+            any Android phone, enter the same mobile number, and the dashboard unlocks
+            immediately.
+          </p>
+        </div>
+      </details>
+
+      <details class="faq-item">
+        <summary>
+          <span>Is my data safe?</span>
+          <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="6 9 12 15 18 9" />
+          </svg>
+        </summary>
+        <div class="faq-body">
+          <p>
+            We collect only the data necessary to run the quiz experience (profile,
+            quiz results, leaderboard position). Subscription state is verified via the
+            encrypted BDApps channel — we never see your OTP PIN.
+          </p>
+        </div>
+      </details>
+
+      <details class="faq-item">
+        <summary>
+          <span>How big is the APK and which Android versions are supported?</span>
+          <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="6 9 12 15 18 9" />
+          </svg>
+        </summary>
+        <div class="faq-body">
+          <p>
+            The APK is approximately <strong>~63 MB</strong> and supports Android 7.0
+            (API 24) and above. It is released as a release-optimized build with R8
+            minification enabled for fast install.
+          </p>
+        </div>
+      </details>
+    </div>
+  </div>
+</section>
+
+<!-- ====== CONTACT ====== -->
+<section class="section" id="contact">
+  <div class="container contact-grid">
+    <div class="contact-copy">
+      <span class="section-eyebrow">Contact</span>
+      <h2 class="section-title">Need help? We're one tap away.</h2>
+      <p class="section-lead">
+        We typically respond within 24 hours on business days.
+      </p>
+
+      <div class="contact-list">
+        <div class="contact-item">
+          <div class="contact-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z" />
+              <polyline points="22 6 12 13 2 6" />
+            </svg>
+          </div>
+          <div>
+            <small>Email</small>
+            <a href="mailto:support@skillproof.top">support@skillproof.top</a>
+          </div>
+        </div>
+
+        <div class="contact-item">
+          <div class="contact-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10" />
+              <line x1="2" y1="12" x2="22" y2="12" />
+              <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
+            </svg>
+          </div>
+          <div>
+            <small>Website</small>
+            <a href="https://skillproof.top">skillproof.top</a>
+          </div>
+        </div>
+
+        <div class="contact-item">
+          <div class="contact-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.37 1.9.72 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.35 1.85.59 2.81.72A2 2 0 0 1 22 16.92z" />
+            </svg>
+          </div>
+          <div>
+            <small>Helpline</small>
+            <a href="tel:+8809610999966">+880 9610 999 966</a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="contact-cta">
+      <div class="contact-cta-card">
+        <h3>Ready to start?</h3>
+        <p>Activate your premium plan in under a minute.</p>
+        <a href="#subscribe" class="btn btn-primary btn-block">Subscribe now</a>
+        <a href="#subscribe" id="bottomDownload" class="btn btn-ghost btn-block" data-download-locked>Download APK</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ====== FOOTER ====== -->
+<footer class="site-footer">
+  <div class="container footer-grid">
+    <div>
+      <a href="#hero" class="brand">
+        <img src="assets/logo.png" alt="Quiz App BD" width="32" height="32" />
+        <span class="brand-text">Quiz App <span class="brand-accent">BD</span></span>
+      </a>
+      <p class="footer-tag">Premium quiz experience for Bangladesh, built on BDApps.</p>
+    </div>
+
+    <div>
+      <h4>Product</h4>
+      <ul>
+        <li><a href="#about">About</a></li>
+        <li><a href="#features">Features</a></li>
+        <li><a href="#categories">Categories</a></li>
+        <li><a href="#screenshots">Screenshots</a></li>
+      </ul>
+    </div>
+
+    <div>
+      <h4>Account</h4>
+      <ul>
+        <li><a href="#subscribe">Subscribe</a></li>
+        <li><a href="/dashboard.html">Subscriber dashboard</a></li>
+        <li><a href="#faq">FAQ</a></li>
+        <li><a href="#subscribe" data-download-locked>Download APK</a></li>
+      </ul>
+    </div>
+
+    <div>
+      <h4>Company</h4>
+      <ul>
+        <li><a href="https://skillproof.top" rel="noopener">SkillProof</a></li>
+        <li><a href="mailto:support@skillproof.top">Contact</a></li>
+        <li><a href="#contact">Support</a></li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="container footer-bottom">
+    <p>© <span id="year">2026</span> SkillProof. All rights reserved.</p>
+    <p>Made in 🇧🇩 Bangladesh</p>
+  </div>
+</footer>
+
+<!-- ====== TOAST ====== -->
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<!-- ====== SCRIPTS ====== -->
+<script src="js/main.js" defer></script>
+<script src="js/subscribe.js" defer></script>
+</body>
+</html>
