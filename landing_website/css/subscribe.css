@@ -336,3 +336,37 @@
   letter-spacing: 0.6px;
   text-transform: uppercase;
 }
+
+/* ============================================================
+   Pricing heading — emerald → blue gradient
+   ============================================================ */
+.pricing-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 6px;
+  margin: 6px auto 18px;
+  text-align: center;
+  font-size: 34px;
+  font-weight: 800;
+  letter-spacing: -0.8px;
+  line-height: 1.1;
+}
+.pricing-amount-gradient {
+  background: linear-gradient(135deg, #10B981 0%, #059669 45%, #2563EB 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+  display: inline-block;
+}
+.pricing-heading-suffix {
+  font-size: 20px;
+  font-weight: 700;
+  color: #475569;
+  letter-spacing: -0.3px;
+}
+@media (max-width: 480px) {
+  .pricing-heading { font-size: 32px; }
+  .pricing-heading-suffix { font-size: 18px; }
+}

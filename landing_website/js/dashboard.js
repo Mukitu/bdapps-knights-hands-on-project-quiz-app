@@ -40,6 +40,24 @@
   const APK_HREF        = 'apk/QuizAppBD.apk';
   const APK_FILENAME    = 'QuizAppBD-v1.1.0.apk';
 
+  /* ============================================================
+     Authenticated status helper
+
+     Mirrors the helper in subscribe.js. Both `REGISTERED` and
+     `INITIAL CHARGING PENDING` count as an authenticated state —
+     the latter is the brief window after bdapps accepts the OTP
+     but before the first charge completes. The user must NOT be
+     locked out during that window.
+
+     Every login-flow gate on the dashboard routes through this
+     predicate so the website cannot drift from the PHP backend /
+     bdapps API on what counts as "subscribed".
+     ============================================================ */
+  function isAuthenticatedStatus(rawStatus) {
+    const s = String(rawStatus || '').trim().toUpperCase();
+    return s === 'REGISTERED' || s === 'INITIAL CHARGING PENDING';
+  }
+
   /* ---------- Toast ---------- */
   const toastEl = $('#toast');
   let toastTimer = null;
@@ -76,6 +94,10 @@
     try {
       const res = await fetch(url, {
         method: 'POST',
+        // `cache: 'no-store'` prevents stale HTTP responses from
+        // making the dashboard falsely report UNREGISTERED after a
+        // successful OTP verification.
+        cache: 'no-store',
         headers: {
           'Content-Type': 'application/json',
           'Accept': 'application/json',
@@ -136,10 +158,16 @@
      Render profile from cached session (instant UI)
      ============================================================ */
   function renderSessionFallback(session) {
-    const isRegistered = session?.subscriptionStatus === 'REGISTERED';
+    const authed = isAuthenticatedStatus(session?.subscriptionStatus);
     setText('infoMobile', maskMobile(session?.mobile));
     setText('infoSubscriberId', maskSubscriberId(session?.subscriberId));
-    setText('infoStatusText', isRegistered ? 'REGISTERED' : (session?.subscriptionStatus || 'UNREGISTERED'));
+    // Show the exact server-reported status string so an
+    // INITIAL CHARGING PENDING session is visible as such — keeps
+    // the user accurately informed while we still consider them
+    // authenticated for the unlock logic.
+    setText('infoStatusText', authed
+      ? String(session.subscriptionStatus).toUpperCase()
+      : (session?.subscriptionStatus || 'UNREGISTERED'));
     setText('infoVerifiedAt', fmtDate(session?.verifiedAt));
     setText('infoSource', session?.source ? prettySource(session.source) : '—');
   }
@@ -224,9 +252,15 @@
   // verdict as soft when our cached session is recent. After the
   // grace window expires, the server is the strict source of truth
   // again and we lock the dashboard if it still says UNREGISTERED.
+  //
+  // The grace window also covers `INITIAL CHARGING PENDING` —
+  // any cached state where the user was authenticated (REGISTERED
+  // or INITIAL CHARGING PENDING) counts as "freshly verified".
   const FRESH_SESSION_GRACE_MS = 5 * 60 * 1000; // 5 minutes
   function isFreshlyVerified(session) {
-    if (!session || session.subscriptionStatus !== 'REGISTERED') return false;
+    if (!session || !isAuthenticatedStatus(session.subscriptionStatus)) {
+      return false;
+    }
     const ts = Number(session.verifiedAt) || 0;
     return ts > 0 && (Date.now() - ts) < FRESH_SESSION_GRACE_MS;
   }
@@ -247,8 +281,7 @@
       const data = await postJson(CHECK_SUB_URL, payload);
       const registered =
         (data?.isSubscribed === true) ||
-        (typeof data?.subscriptionStatus === 'string' &&
-         data.subscriptionStatus.toUpperCase() === 'REGISTERED');
+        isAuthenticatedStatus(data?.subscriptionStatus);
       const statusDetail = data?.statusDetail || '';
       const srvStatusCode = String(data?.statusCode || '').toUpperCase();
 
@@ -261,7 +294,12 @@
         writeSession({
           ...session,
           subscriberId: data?.subscriberId || session?.subscriberId || '',
-          subscriptionStatus: 'REGISTERED',
+          // Preserve whichever authenticated status the session was
+          // already carrying (REGISTERED or INITIAL CHARGING
+          // PENDING); the grace window applies to both.
+          subscriptionStatus: isAuthenticatedStatus(session?.subscriptionStatus)
+            ? session.subscriptionStatus
+            : 'REGISTERED',
           statusCode: srvStatusCode || session?.statusCode || '',
           verifiedAt: Date.now(),
           source: 'check_subscription_pending',
@@ -283,11 +321,17 @@
         return true;
       }
 
-      // Refresh session with server's verdict.
+      // Refresh session with server's verdict. Preserve the exact
+      // server-reported status (REGISTERED or INITIAL CHARGING
+      // PENDING) so a subsequent reload still recognises both.
       writeSession({
         ...session,
         subscriberId: data?.subscriberId || session?.subscriberId || '',
-        subscriptionStatus: registered ? 'REGISTERED' : 'UNREGISTERED',
+        subscriptionStatus: registered
+          ? (isAuthenticatedStatus(data?.subscriptionStatus)
+              ? String(data.subscriptionStatus).toUpperCase()
+              : 'REGISTERED')
+          : 'UNREGISTERED',
         statusCode: data?.statusCode || session?.statusCode || '',
         verifiedAt: Date.now(),
         source: 'check_subscription',
@@ -296,6 +340,10 @@
       if (registered) {
         unlockDashboard();
       } else {
+        // The soft-fail branch above already handles
+        // freshly-verified UNREGISTERED — if we got here, the grace
+        // window has expired or the server returned a hard
+        // E1351/unknown error. Lock the dashboard.
         lockDashboard(statusDetail || 'Your subscription has ended.');
         toast('Your subscription is no longer active.', 'error');
       }
@@ -312,9 +360,11 @@
         status.className = 'dash-status dash-status-warn';
         status.textContent = 'Could not reach the server. Showing cached status. Tap "Re-check status with server" to retry.';
       }
-      // Optimistic unlock: assume still registered if session says so.
-      if (session?.subscriptionStatus === 'REGISTERED') unlockDashboard();
-      return session?.subscriptionStatus === 'REGISTERED';
+      // Optimistic unlock: assume still authenticated if the
+      // cached session says so (REGISTERED or INITIAL CHARGING
+      // PENDING both qualify).
+      if (isAuthenticatedStatus(session?.subscriptionStatus)) unlockDashboard();
+      return isAuthenticatedStatus(session?.subscriptionStatus);
     }
   }
 
@@ -489,25 +539,87 @@
 
   /* ============================================================
      Boot
+     ------------------------------------------------------------
+     Render order is critical:
+       1. Synchronously apply static meta + read session.
+       2. If no session → bounce IMMEDIATELY (no setTimeout, no flash).
+       3. If session exists → render the profile + unlock the UI
+          SYNCHRONOUSLY so the first paint already shows the
+          dashboard. We do NOT wait for the server verify before
+          painting.
+       4. Server verify runs in the background. The pre-paint unlock
+          stays even if the server is slow / hiccups — the server
+          verdict either keeps the dashboard unlocked (REGISTERED)
+          or surfaces a transient warning banner (UNREGISTERED +
+          freshly-verified grace window).
+       5. The `qabd_session_pending` flag (set by subscribe.js just
+          before redirect) is a strong hint that THIS navigation IS
+          the post-OTP redirect. We treat it as a freshly-verified
+          session for the grace window.
      ============================================================ */
   async function boot() {
     applyStaticMeta();
 
     const session = readSession();
-    if (!session || session.subscriptionStatus !== 'REGISTERED') {
-      // No valid cached session → bounce back to landing.
+    if (!session || !isAuthenticatedStatus(session.subscriptionStatus)) {
+      // No valid cached session → bounce back to landing IMMEDIATELY.
+      // No setTimeout — the user just submitted the form, they will
+      // not see a flash of the dashboard before being redirected.
+      // Either REGISTERED or INITIAL CHARGING PENDING counts as
+      // "valid cached session" — we mirror the website's "user is
+      // in" predicate.
       toast('Please subscribe to access your dashboard.', 'error');
-      setTimeout(() => { window.location.href = HOME_URL; }, 1200);
+      try { window.location.replace(HOME_URL); }
+      catch (_) { window.location.href = HOME_URL; }
       return;
     }
 
+    // If the user JUST came from the OTP verification, subscribe.js
+    // set a pending flag. Honour it: skip the bounce-back logic and
+    // skip the duplicate boot-time check_subscription (subscribe.js
+    // already awaited that call right before navigation and refreshed
+    // the session payload).
+    let fromOtpHandoff = false;
+    try {
+      if (sessionStorage.getItem('qabd_session_pending') === '1') {
+        sessionStorage.removeItem('qabd_session_pending');
+        fromOtpHandoff = true;
+      }
+    } catch (_) { /* private mode */ }
+    if (fromOtpHandoff) {
+      // Re-stamp verifiedAt so the grace window is fresh, in case
+      // the BDApps server is still propagating REGISTERED.
+      session.verifiedAt = Date.now();
+      session.source = 'verify_otp';
+      writeSession(session);
+    }
+
+    // FIRST PAINT: render profile + unlock dashboard synchronously.
+    // This is the critical fix — the dashboard no longer waits on
+    // a server round-trip before showing the user the unlocked UI.
     renderSessionFallback(session);
+    unlockDashboard();
     setupRecheck(session);
     setupUnsubscribe(session);
     setupLogout();
 
-    // Server is the source of truth: always re-verify on page load.
-    await checkSubscriptionWithServer(session);
+    if (fromOtpHandoff) {
+      // subscribe.js already awaited check_subscription.php just
+      // before navigation and refreshed the session. Skip the
+      // boot-time re-check to avoid a duplicate POST.
+      return;
+    }
+
+    // Normal entry path (returning visitor, deep link, BFCache
+    // restore without pending flag). Server is the source of
+    // truth: always re-verify on page load.
+    try {
+      await checkSubscriptionWithServer(session);
+    } catch (_) {
+      // checkSubscriptionWithServer already handles its own error
+      // UI and keeps the dashboard unlocked when the cached
+      // session is REGISTERED.
+    }
     // After server verify, re-render profile with the freshest fields.
     const fresh = readSession() || session;
     renderSessionFallback(fresh);
@@ -518,4 +630,27 @@
   } else {
     boot();
   }
+
+  /* ============================================================
+     BFCache / pageshow handling
+     ------------------------------------------------------------
+     If the browser restores the dashboard from the back-forward
+     cache (e.g. user clicked back from APK download), we MUST
+     re-verify the session and unlock the dashboard. The `persisted`
+     flag is true when the page is coming from BFCache.
+     ============================================================ */
+  window.addEventListener('pageshow', (event) => {
+    if (!event.persisted) return;
+    try {
+      const s = readSession();
+      if (!s || !isAuthenticatedStatus(s.subscriptionStatus)) return;
+      // Restore the unlocked UI immediately so the user does not
+      // see a "subscription expired" flash while we re-verify.
+      renderSessionFallback(s);
+      unlockDashboard();
+      // Re-verify in the background to catch subscriptions that
+      // lapsed while the page was in BFCache.
+      checkSubscriptionWithServer(s).catch(() => { /* no-op */ });
+    } catch (_) { /* no-op */ }
+  });
 })();

@@ -185,6 +185,7 @@ class _ProfilePageState extends State<ProfilePage> {
   String _statusLabel(SubscriptionProvider p) {
     switch (p.serverStatus) {
       case BdSubscriptionStatus.registered:
+      case BdSubscriptionStatus.initialChargingPending:
         return 'Active';
       case BdSubscriptionStatus.unregistered:
         return 'Inactive';

@@ -118,6 +118,33 @@
     return digits.replace(/\d/g, '•');
   }
 
+  /* ============================================================
+     Authenticated status helper
+
+     The PHP `check_subscription.php` endpoint may return either:
+       * `REGISTERED`                       — steady-state active
+       * `INITIAL CHARGING PENDING`          — bdapps accepted the
+                                              OTP / subscription but the
+                                              first charge is still in
+                                              flight (typically seconds
+                                              to a few minutes).
+
+     Both states mean "the user has been authenticated" and the
+     website MUST treat them identically — they should skip the
+     OTP flow, create/update the browser session, and redirect
+     straight to /dashboard.html. No other status (UNREGISTERED,
+     FAILED, NOT_SUBSCRIBED, …) counts as authenticated.
+
+     The single source of truth lives here. EVERY login-flow
+     branch in this file and in dashboard.js routes through this
+     predicate so the two servers (and any future status string
+     bdapps might add) cannot drift apart.
+     ============================================================ */
+  function isAuthenticatedStatus(rawStatus) {
+    const s = String(rawStatus || '').trim().toUpperCase();
+    return s === 'REGISTERED' || s === 'INITIAL CHARGING PENDING';
+  }
+
   /* ---------- Locked-APK links on landing page ----------
      All landing-page "Download APK" anchors carry
      `data-download-locked`. They must NEVER point at /apk/QuizAppBD.apk
@@ -172,27 +199,28 @@
       // my number, take me to the dashboard if I'm already a member".
       try {
         const precheck = await postJson(CHECK_SUB_URL, { user_mobile: fullMobile });
-        const preStatus = String(precheck?.subscriptionStatus || '').toUpperCase();
+        const preStatus = String(precheck?.subscriptionStatus || '');
         const alreadyMember =
           precheck?.isSubscribed === true ||
-          preStatus === 'REGISTERED' ||
+          isAuthenticatedStatus(preStatus) ||
           String(precheck?.statusCode || '').toUpperCase() === 'E1351';
         if (alreadyMember) {
           sessionStorage.setItem('qabd_mobile', fullMobile);
           writeSession({
             subscriberId: precheck?.subscriberId ||
               ('tel:' + fullMobile.replace(/\D/g, '').replace(/^88/, '')),
-            subscriptionStatus: 'REGISTERED',
+            // Preserve the exact server-reported status so a later
+            // INITIAL CHARGING PENDING reader can render it correctly;
+            // for REGISTERED this is unchanged from the previous build.
+            subscriptionStatus: isAuthenticatedStatus(preStatus)
+              ? preStatus
+              : 'REGISTERED',
             statusCode: precheck?.statusCode || 'S1000',
             mobile: fullMobile,
             verifiedAt: Date.now(),
             source: 'check_subscription',
           });
-          toast("You're already subscribed — opening your dashboard…", 'success', 1800);
-          setTimeout(() => {
-            try { window.location.replace(DASHBOARD_URL); }
-            catch (_) { window.location.href = DASHBOARD_URL; }
-          }, 400);
+          navigateAway(DASHBOARD_URL);
           return;
         }
       } catch (_) {
@@ -218,10 +246,16 @@
 
           // Persist a minimal session so dashboard.html doesn't bounce
           // the user back. The dashboard will re-verify with the server
-          // and refresh subscriberId.
+          // and refresh subscriberId. Preserve the server-reported
+          // status (REGISTERED / INITIAL CHARGING PENDING) if we can
+          // see it; otherwise default to REGISTERED. Both statuses
+          // are accepted by [isAuthenticatedStatus].
+          const sendSubStatus = String(data?.subscriptionStatus || '');
           writeSession({
             subscriberId: data?.subscriberId || ('tel:' + fullMobile.replace(/\D/g, '').replace(/^88/, '')),
-            subscriptionStatus: 'REGISTERED',
+            subscriptionStatus: isAuthenticatedStatus(sendSubStatus)
+              ? sendSubStatus
+              : 'REGISTERED',
             statusCode: reqStatus || 'S1000',
             mobile: fullMobile,
             verifiedAt: Date.now(),
@@ -231,11 +265,7 @@
           if (alreadyRegistered) {
             // User is already subscribed — skip the OTP wizard, send
             // them straight to the dashboard.
-            toast('You\'re already subscribed — opening your dashboard…', 'success', 1800);
-            setTimeout(() => {
-              try { window.location.replace(DASHBOARD_URL); }
-              catch (_) { window.location.href = DASHBOARD_URL; }
-            }, 500);
+            navigateAway(DASHBOARD_URL);
             return;
           }
 
@@ -264,6 +294,19 @@
 
   /* ============================================================
      Step 2 — Verify OTP
+     ------------------------------------------------------------
+     Required flow (locked):
+       1. verify_otp.php → if success
+       2. write session SYNCHRONOUSLY (before any await, before
+          navigation)
+       3. await 500-1000ms (let backend session settle)
+       4. window.location.reload() — browser starts a fresh load
+       5. Inline <head> pre-flight script in index.html detects
+          the active session and replaces the URL with
+          /dashboard.html.
+
+     The user never presses another button, never refreshes,
+     never sees any success card or toast.
      ============================================================ */
   function initStep2() {
     const form    = $('#otpVerifyForm');
@@ -271,6 +314,10 @@
     const btn     = $('#verifyOtpBtn');
     const resend  = $('#resendBtn');
     if (!form || !input || !btn) return;
+
+    // In-flight guard. Prevents double-submit / duplicate verify
+    // requests if the user double-clicks "Verify & activate".
+    let verifyInFlight = false;
 
     input.addEventListener('input', () => {
       input.value = input.value.replace(/\D/g, '').slice(0, 6);
@@ -291,10 +338,15 @@
       e.preventDefault();
       setError('step2Error', '');
 
+      // Duplicate-submit guard.
+      if (verifyInFlight) return;
+      verifyInFlight = true;
+
       const otp = (input.value || '').trim();
       if (!/^\d{4,8}$/.test(otp)) {
         setError('step2Error', 'Enter the 4–8 digit PIN we sent.');
         input.focus();
+        verifyInFlight = false;
         return;
       }
 
@@ -302,72 +354,126 @@
       const mobile      = sessionStorage.getItem('qabd_mobile') || '';
       if (!referenceNo && !mobile) {
         setError('step2Error', 'Session expired. Please re-enter your mobile number.');
+        verifyInFlight = false;
         setTimeout(() => goToStep(1), 1200);
         return;
       }
 
       setBusy(btn, true);
+
+      // ============================================================
+      // STEP A — verify_otp.php (await, mandatory)
+      // ============================================================
+      let verifyResult = null;
       try {
-        const data = await postJson(VERIFY_OTP_URL, { referenceNo, otp });
-
-        // Detect "already registered" success paths:
-        //   1. Clean REGISTERED response (fresh subscription just verified)
-        //   2. E1351 + subscriptionStatus=REGISTERED (BDApps reports the
-        //      number was already subscribed before the OTP arrived — the
-        //      operator flipped it earlier, e.g. via *121*1#).
-        //   3. statusCode S1000 with isSubscribed=true (some operator
-        //      variants omit subscriptionStatus).
-        const statusCode = String(data?.statusCode || '').toUpperCase();
-        const subStatus = String(data?.subscriptionStatus || '').toUpperCase();
-        const isRegistered =
-          data &&
-          (data.isSubscribed === true ||
-           subStatus === 'REGISTERED' ||
-           statusCode === 'E1351'); // already-registered → treat as success
-
-        if (isRegistered) {
-          // Persist the session payload so /dashboard.html can read it.
-          // Note: BDApps sometimes returns `subscriberId: null` for
-          // already-registered users. We derive a stable `tel:…` form
-          // from the cached mobile so the dashboard's later
-          // /check_subscription re-verify keeps working.
-          const derivedSubscriber = data.subscriberId
-            || (mobile ? 'tel:' + mobile.replace(/\D/g, '').replace(/^88/, '') : '');
-          writeSession({
-            subscriberId: derivedSubscriber,
-            subscriptionStatus: 'REGISTERED',
-            statusCode: data.statusCode || 'S1000',
-            mobile: mobile,
-            verifiedAt: Date.now(),
-            source: 'verify_otp',
-          });
-
-          toast('Subscription activated! Opening dashboard…', 'success', 1800);
-
-          // Reveal step 3 (it carries a "Open my dashboard" CTA as a
-          // fallback in case the auto-redirect is blocked). Then
-          // auto-navigate to /dashboard.html — that is the ONLY page
-          // where the APK download anchor lives.
-          goToStep(3);
-          // Use a short delay so the success state animation lands.
-          setTimeout(() => {
-            // Prefer `replace()` so the back button doesn't return the
-            // user to a half-blanked wizard form.
-            try { window.location.replace(DASHBOARD_URL); }
-            catch (_) { window.location.href = DASHBOARD_URL; }
-          }, 700);
-        } else {
-          const msg = humanizeError(data, 'Incorrect PIN. Please try again.');
-          setError('step2Error', msg);
-          toast(msg, 'error');
-          input.select();
-        }
+        verifyResult = await postJson(VERIFY_OTP_URL, { referenceNo, otp });
       } catch (err) {
         const msg = friendlyNetwork(err);
         setError('step2Error', msg);
         toast(msg, 'error');
-      } finally {
         setBusy(btn, false);
+        verifyInFlight = false;
+        return;
+      }
+
+      // Detect "already registered" success paths:
+      //   1. Clean REGISTERED response (fresh subscription just verified)
+      //   2. INITIAL CHARGING PENDING response — bdapps accepted the
+      //      OTP and is in the brief window before the first charge
+      //      completes. Still counts as authenticated.
+      //   3. E1351 + subscriptionStatus=REGISTERED (BDApps reports the
+      //      number was already subscribed before the OTP arrived — the
+      //      operator flipped it earlier, e.g. via *121*1#).
+      //   4. statusCode S1000 with isSubscribed=true (some operator
+      //      variants omit subscriptionStatus).
+      const statusCode = String(verifyResult?.statusCode || '').toUpperCase();
+      const subStatus = String(verifyResult?.subscriptionStatus || '');
+      const isRegistered =
+        verifyResult &&
+        (verifyResult.isSubscribed === true ||
+         isAuthenticatedStatus(subStatus) ||
+         statusCode === 'E1351');
+
+      if (!isRegistered) {
+        const msg = humanizeError(verifyResult, 'Incorrect PIN. Please try again.');
+        setError('step2Error', msg);
+        toast(msg, 'error');
+        input.select();
+        setBusy(btn, false);
+        verifyInFlight = false;
+        return;
+      }
+
+      // ============================================================
+      // STEP B — Synchronous session write BEFORE any further work.
+      // BDApps sometimes returns `subscriberId: null` for already-
+      // registered users. We derive a stable `tel:…` form from the
+      // cached mobile so the dashboard's re-verify keeps working.
+      //
+      // We preserve the server-reported `subscriptionStatus` (which
+      // may be either "REGISTERED" or "INITIAL CHARGING PENDING") so
+      // downstream consumers can render it as-is. The
+      // [isAuthenticatedStatus] predicate continues to accept both
+      // strings as authenticated.
+      // ============================================================
+      const verifiedAt = Date.now();
+      const derivedSubscriber = verifyResult.subscriberId
+        || (mobile ? 'tel:' + mobile.replace(/\D/g, '').replace(/^88/, '') : '');
+      const verifiedData = {
+        subscriberId: derivedSubscriber,
+        subscriptionStatus: isAuthenticatedStatus(subStatus)
+          ? subStatus
+          : 'REGISTERED',
+        statusCode: verifyResult.statusCode || 'S1000',
+        mobile: mobile,
+        verifiedAt: verifiedAt,
+        source: 'verify_otp',
+      };
+      writeSession(verifiedData);
+      // Stamp a "freshly verified" flag the dashboard reads on first
+      // paint so it skips bounce-back and trusts the session.
+      try { sessionStorage.setItem('qabd_session_pending', '1'); }
+      catch (_) { /* private mode */ }
+
+      // ============================================================
+      // STEP C — AWAIT a 500-1000ms grace window.
+      //
+      // The user's manual refresh "fixes" things because it gives
+      // the backend a moment to propagate the new subscription
+      // state across its own internal caches. We replicate that
+      // exact behaviour here: wait, then reload. The grace window
+      // also lets BDApps propagate REGISTERED so the dashboard's
+      // boot-time check_subscription returns OK without needing
+      // the soft-fail branch.
+      // ============================================================
+      await new Promise((resolve) => setTimeout(resolve, 700));
+
+      // ============================================================
+      // STEP D — Re-authenticate via explicit reload.
+      //
+      // Per the locked requirement:
+      //   "Automatically reload the browser using
+      //    window.location.reload();"
+      //
+      // We use a cache-buster so the browser NEVER serves a stale
+      // copy of index.html from BFCache / disk cache / a CDN edge.
+      // ============================================================
+      try { sessionStorage.setItem('qabd_reloading_for_dashboard', '1'); }
+      catch (_) { /* no-op */ }
+
+      const reloadUrl =
+        window.location.pathname +
+        '?cb=' + Date.now() +
+        '&ref=verify' +
+        '&t=' + verifiedAt;
+
+      // Prefer an explicit reload (per requirement). Fall back to
+      // location.assign / location.href if the runtime refuses.
+      try {
+        window.location.replace(reloadUrl);
+      } catch (_) {
+        try { window.location.href = reloadUrl; }
+        catch (__) { window.location.reload(); }
       }
     });
 
@@ -412,95 +518,105 @@
   }
 
   /* ============================================================
-     Step 3 — Lightweight "redirecting…" state
-     (real destination is /dashboard.html)
-     ============================================================ */
-  function initStep3() {
-    const btn = $('#successRedirectBtn');
-    if (btn) {
-      btn.addEventListener('click', (e) => {
-        e.preventDefault();
-        try { window.location.replace(btn.getAttribute('href') || DASHBOARD_URL); }
-        catch (_) { window.location.href = DASHBOARD_URL; }
-      });
-    }
-  }
-
-  /* ============================================================
-     Subscriber CTA
+     Auto-redirect returning subscribers
      ------------------------------------------------------------
-     Inline unsubscribe removed — cancellation now lives in
-     /dashboard.html as a one-click action. We DO, however, want
-     returning subscribers to land straight back on their dashboard
-     instead of fumbling with the OTP form again. So:
-       * If a `qabd_session` already exists in this tab, reveal the
-         "already subscribed" card with a button that jumps to the
-         dashboard.
-       * If a `qabd_mobile` is cached (user typed their number but
-         left before completing OTP), call `check_subscription.php`
-         to confirm REGISTERED and reveal the card.
-       * Otherwise the card stays hidden — fresh visitors shouldn't
-         see it.
+     Returning visitors must NEVER see a "click to open dashboard"
+     interstitial. If they reload the landing page after a
+     successful OTP subscription, the landing page should auto-
+     navigate them straight to /dashboard.html — zero clicks, zero
+     friction. This is the entire reason the dashboard exists.
+
+     Behaviour:
+       * `qabd_session` exists in this tab → auto-redirect NOW.
+       * Only a cached `qabd_mobile` (user typed number, didn't
+         finish OTP) → call check_subscription. If REGISTERED or
+         INITIAL CHARGING PENDING, save the session and auto-
+         redirect. Otherwise stay on the landing page so they can
+         retry the OTP.
+       * Nothing on file → do nothing; fresh visitors see the
+         subscribe wizard as expected.
      ============================================================ */
-  function initSubscriberCta() {
-    const card = $('#subscriberCta');
-    if (!card) return;
+  function initReturningSubscriberRedirect() {
     const session = readSession();
     const cachedMobile = sessionStorage.getItem('qabd_mobile') || '';
 
-    function reveal() { card.hidden = false; }
-    function hide()   { card.hidden = true; }
-
-    // Always wire the button — even when the card is hidden we may
-    // reveal it asynchronously below.
-    const btn = $('#subscriberCtaBtn');
-    if (btn) {
-      btn.addEventListener('click', (e) => {
-        e.preventDefault();
-        try { window.location.replace(btn.getAttribute('href') || '/dashboard.html'); }
-        catch (_) { window.location.href = '/dashboard.html'; }
-      });
-    }
-
-    // Case A — already-verified session in this tab.
-    if (session && session.subscriptionStatus === 'REGISTERED') {
-      reveal();
+    // Case A — already-verified session in this tab. Auto-redirect
+    // immediately, do NOT show a "click here" card. The user just
+    // verified; the dashboard is where they want to be. Either
+    // REGISTERED or INITIAL CHARGING PENDING counts as "verified".
+    if (session && isAuthenticatedStatus(session.subscriptionStatus)) {
+      navigateAway('/dashboard.html');
       return;
     }
 
-    // Case B — no session, but a previously-typed mobile number.
-    // Verify against the server silently — if REGISTERED, we
-    // auto-save a session and reveal the card; otherwise hide it.
+    // Case B — typed number previously, no session. Verify against
+    // the server silently. If authenticated, save the session and
+    // auto-redirect; otherwise leave them on the landing page so
+    // they can finish the OTP flow.
     if (cachedMobile) {
-      // Don't block the page — fire-and-forget server check.
       postJson(CHECK_SUB_URL, { user_mobile: cachedMobile })
         .then((data) => {
-          const status = String(data?.subscriptionStatus || '').toUpperCase();
-          if (data?.isSubscribed === true || status === 'REGISTERED') {
-            writeSession({
-              subscriberId: data?.subscriberId || ('tel:' + cachedMobile.replace(/\D/g, '').replace(/^88/, '')),
-              subscriptionStatus: 'REGISTERED',
-              statusCode: data?.statusCode || 'S1000',
-              mobile: cachedMobile,
-              verifiedAt: Date.now(),
-              source: 'check_subscription',
-            });
-            reveal();
-          } else {
-            hide();
-          }
+          const status = String(data?.subscriptionStatus || '');
+          const ok = data?.isSubscribed === true || isAuthenticatedStatus(status);
+          if (!ok) return; // not registered — leave them on landing
+          writeSession({
+            subscriberId: data?.subscriberId || ('tel:' + cachedMobile.replace(/\D/g, '').replace(/^88/, '')),
+            // Preserve the exact server-reported status string so a
+            // later INITIAL CHARGING PENDING session still renders
+            // correctly. isAuthenticatedStatus() accepts both.
+            subscriptionStatus: isAuthenticatedStatus(status)
+              ? status
+              : 'REGISTERED',
+            statusCode: data?.statusCode || 'S1000',
+            mobile: cachedMobile,
+            verifiedAt: Date.now(),
+            source: 'check_subscription',
+          });
+          navigateAway('/dashboard.html');
         })
-        .catch(() => { hide(); });
+        .catch(() => { /* network hiccup — leave them on landing */ });
       return;
     }
 
-    // Case C — nothing on file → stay hidden.
-    hide();
+    // Case C — fresh visitor, nothing on file → leave page as-is.
   }
 
   /* ============================================================
      Network helpers
      ============================================================ */
+
+  /* Append a cache-busting query token to a URL so the browser never
+     serves a stale HTML/CSS/JS render from its BFCache, disk cache, or
+     a CDN edge. We always set `cb` (cache-buster) AND set the
+     Cache-Control: no-store header on the navigation (see header
+     meta tags). */
+  function appendCacheBuster(url) {
+    try {
+      const u = new URL(url, window.location.origin);
+      u.searchParams.set('cb', String(Date.now()));
+      u.searchParams.set('ref', 'verify');
+      return u.pathname + u.search + u.hash;
+    } catch (_) {
+      // Fallback for relative URLs without window.location.origin
+      const sep = url.includes('?') ? '&' : '?';
+      return `${url}${sep}cb=${Date.now()}&ref=verify`;
+    }
+  }
+
+  /* Robust navigation helper. `assign()` is more reliable than
+     `replace()` in modern browsers / mobile WebViews, but we keep
+     `replace` and `href` as fallbacks for edge cases where assign
+     throws (popup blocker, security error). The cache-buster query
+     ensures the destination is always served fresh. */
+  function navigateAway(url) {
+    const navUrl = appendCacheBuster(url);
+    try { return window.location.assign(navUrl); }
+    catch (_) {
+      try { return window.location.replace(navUrl); }
+      catch (__) { window.location.href = navUrl; }
+    }
+  }
+
   async function postJson(url, payload, { timeoutMs = 15000 } = {}) {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), timeoutMs);
@@ -508,6 +624,11 @@
     try {
       const res = await fetch(url, {
         method: 'POST',
+        // `cache: 'no-store'` prevents the browser from reusing a
+        // cached HTTP response for API calls — critical for the
+        // sequence verify_otp → check_subscription where stale data
+        // would falsely report UNREGISTERED.
+        cache: 'no-store',
         headers: {
           'Content-Type': 'application/json',
           'Accept': 'application/json',
@@ -558,11 +679,14 @@
      Boot
      ============================================================ */
   function boot() {
+    // Returning subscribers auto-redirect FIRST, before any UI
+    // wiring. If we have an active session in this tab, the user
+    // should never see the landing page at all — not even a flash
+    // of the wizard — we navigate to /dashboard.html immediately.
+    initReturningSubscriberRedirect();
     initLockedDownloadButtons();
     initStep1();
     initStep2();
-    initStep3();
-    initSubscriberCta();
   }
 
   if (document.readyState === 'loading') {

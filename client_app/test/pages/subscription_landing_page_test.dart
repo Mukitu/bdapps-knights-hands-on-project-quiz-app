@@ -119,8 +119,9 @@ void main() {
     provider = SubscriptionProvider(bdAppsService: service, prefs: prefs);
   });
 
-  testWidgets('renders title, mobile field, both CTAs, and operator notice',
-      (tester) async {
+  testWidgets('renders title, mobile field, both CTAs, and operator notice', (
+    tester,
+  ) async {
     await tester.pumpWidget(_wrap(const SubscriptionLandingPage(), provider));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 16));
@@ -131,7 +132,7 @@ void main() {
     expect(find.byType(OperatorNotice), findsOneWidget);
     expect(find.text('Robi & Airtel Only'), findsOneWidget);
     expect(
-      find.text('Subscription Charge: 2 BDT/day + VAT'),
+      find.text('Subscription Charge: 2.78 BDT including VAT + SD + SC'),
       findsOneWidget,
     );
     // FAQ is gone — the page should fit on one screen.

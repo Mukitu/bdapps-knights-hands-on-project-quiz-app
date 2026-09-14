@@ -115,10 +115,20 @@ class SubscriptionProvider extends ChangeNotifier {
   BdSubscriptionStatus _serverStatus = BdSubscriptionStatus.unknown;
   BdSubscriptionStatus get serverStatus => _serverStatus;
 
-  /// True only when the server has explicitly said REGISTERED in a
-  /// recent response. Derived from [_serverStatus], never cached as a
-  /// separate boolean.
-  bool get isSubscribed => _serverStatus == BdSubscriptionStatus.registered;
+  /// True when the server has explicitly put the user in an active
+  /// subscription state in a recent response. Currently this is true
+  /// for either:
+  ///   * `REGISTERED` — the steady-state active subscription, OR
+  ///   * `INITIAL CHARGING PENDING` — bdapps has accepted the OTP and
+  ///     created the subscription record but the first charge has not
+  ///     yet completed; the user must still be allowed into the
+  ///     dashboard during this brief window.
+  ///
+  /// No other status (UNREGISTERED, FAILED, NOT_SUBSCRIBED, …) is
+  /// treated as subscribed. Derived from [_serverStatus] via
+  /// [BdSubscriptionStatus.isActive], never cached as a separate
+  /// boolean.
+  bool get isSubscribed => _serverStatus.isActive;
 
   /// Cached MSISDN (local form `01XXXXXXXXX`). Used both for input
   /// pre-fill and to call `check_subscription.php` on bootstrap.
@@ -486,11 +496,13 @@ class SubscriptionProvider extends ChangeNotifier {
   /// rule (mirroring the website):
   ///   * `isSubscribed === true` OR
   ///   * `subscriptionStatus === 'REGISTERED'` OR
+  ///   * `subscriptionStatus === 'INITIAL CHARGING PENDING'` OR
   ///   * `statusCode === 'E1351'`
   ///
   /// On success the mobile + masked subscriberId are persisted to
-  /// SharedPreferences and the subscription state is flipped to
-  /// `registered`.
+  /// SharedPreferences and the subscription state is flipped to an
+  /// active state (REGISTERED or INITIAL CHARGING PENDING —
+  /// whichever the server reported).
   Future<SubscriptionVerdict> verifyOtp(String otp) async {
     final referenceNo = _pendingReferenceNo;
     final mobile = _pendingMobileForOtp ?? _phoneNumber;
@@ -523,7 +535,7 @@ class SubscriptionProvider extends ChangeNotifier {
       );
       final isRegistered =
           response.isSuccess &&
-          (response.state == BdSubscriptionStatus.registered ||
+          (response.state.isActive ||
               response.statusCode == BdAppsStatusCodes.otpAlreadyRegistered);
 
       if (isRegistered) {
@@ -546,11 +558,18 @@ class SubscriptionProvider extends ChangeNotifier {
         _pendingMobileForOtp = null;
         _lastOtpRequestedAt = null;
         _otpRequestJustSucceeded = false;
+        // The server-reported state is preserved so the cached
+        // serverStatus continues to match what bdapps returned; this
+        // also means [isSubscribed] stays true via [isActive] whether
+        // the server said REGISTERED or INITIAL CHARGING PENDING.
+        final persistedState = response.state.isActive
+            ? response.state
+            : BdSubscriptionStatus.registered;
         AppLogger.info(
-          'bdapps verifyOtp → REGISTERED '
+          'bdapps verifyOtp → ${persistedState.name} '
           '(${response.statusCode} ${response.subscriptionStatus})',
         );
-        await _persistServerStatus(BdSubscriptionStatus.registered);
+        await _persistServerStatus(persistedState);
         notifyListeners();
         return SubscriptionVerdict(isRegistered: true, haveCachedMsisdn: true);
       }
@@ -632,10 +651,12 @@ class SubscriptionProvider extends ChangeNotifier {
     _setLoading(true);
     try {
       final response = await _service.getSubscriptionStatus(subscriberId: id);
-      final registered = response.state == BdSubscriptionStatus.registered;
+      // Treat both `REGISTERED` and `INITIAL CHARGING PENDING` as a
+      // valid login state — see [isSubscribed]. Any other status
+      // (UNREGISTERED, FAILED, NOT_SUBSCRIBED, …) is not a valid login.
+      final registered = response.state.isActive;
       await _persistServerStatus(response.state);
-      if (response.state == BdSubscriptionStatus.registered &&
-          _subscriberId.isEmpty) {
+      if (response.state.isActive && _subscriberId.isEmpty) {
         _subscriberId = _formatNumericSubscriberId(_phoneNumber);
         final prefs = await _ensurePrefs();
         await prefs.setString(_kPrefsSubscriber, _subscriberId);
@@ -705,6 +726,8 @@ class SubscriptionProvider extends ChangeNotifier {
     switch (state) {
       case BdSubscriptionStatus.registered:
         return 'REGISTERED';
+      case BdSubscriptionStatus.initialChargingPending:
+        return 'INITIAL CHARGING PENDING';
       case BdSubscriptionStatus.unregistered:
         return 'UNREGISTERED';
       case BdSubscriptionStatus.unknown:

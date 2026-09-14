@@ -508,7 +508,9 @@ class FirestoreService {
         newLongestStreak: newLongestStreak,
         currentList: newAchievements,
         isPremium:
-            previous.isPremium || previous.subscriptionStatus == 'REGISTERED',
+            previous.isPremium ||
+                previous.subscriptionStatus == 'REGISTERED' ||
+                previous.subscriptionStatus == 'INITIAL CHARGING PENDING',
       );
 
       // Recent results: keep the latest 10 (newest first).

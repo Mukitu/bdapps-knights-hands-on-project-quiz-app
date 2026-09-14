@@ -6,7 +6,16 @@ import '../../utils/theme/app_colors.dart';
 /// screen. Carries only the two required production strings:
 ///
 ///   * Robi & Airtel Only
-///   * Subscription Charge: 2 BDT/day + VAT
+///   * Subscription Charge: 2.78 BDT including VAT + SD + SC
+///
+/// No additional charging notes, no "wait for the SMS" copy, no
+/// Bengali translation text — the previous informational hints were
+/// removed to keep the surface premium and minimal. Any extra
+/// description below the charging text is intentionally omitted.
+///
+/// Layout is centered (both axis horizontally for line 1, the
+/// charge line breaks gracefully) to read as a single, calm
+/// billing summary card rather than a wall of footnotes.
 class OperatorNotice extends StatelessWidget {
   const OperatorNotice({super.key, this.mobileInput = ''});
 
@@ -33,43 +42,39 @@ class OperatorNotice extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Container(
-      padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
       decoration: BoxDecoration(
         color: AppColors.amber500.withValues(alpha: 0.09),
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(
-          color: AppColors.amber500.withValues(alpha: 0.32),
-        ),
+        border: Border.all(color: AppColors.amber500.withValues(alpha: 0.32)),
       ),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          Row(
-            children: [
-              const Icon(
-                Icons.warning_amber_rounded,
-                color: AppColors.amber600,
-                size: 18,
-              ),
-              const SizedBox(width: 8),
-              Text(
-                'Robi & Airtel Only',
-                style: theme.textTheme.titleSmall?.copyWith(
-                  fontWeight: FontWeight.w900,
-                  color: AppColors.slate900,
-                  letterSpacing: -0.2,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 4),
+          // Operator support note (single line, centered).
           Text(
-            'Subscription Charge: 2 BDT/day + VAT',
+            'Robi & Airtel Only',
+            textAlign: TextAlign.center,
+            style: theme.textTheme.titleSmall?.copyWith(
+              fontWeight: FontWeight.w900,
+              color: AppColors.slate900,
+              letterSpacing: -0.2,
+            ),
+          ),
+          const SizedBox(height: 6),
+          // Subscription charge (single line, centered).
+          Text(
+            'Subscription Charge: 2.78 BDT including VAT + SD + SC',
+            textAlign: TextAlign.center,
             style: theme.textTheme.bodySmall?.copyWith(
               fontWeight: FontWeight.w700,
               color: AppColors.slate700,
             ),
           ),
+          // Intentionally no further widgets below — the UI surface
+          // ends here. No SMS-wait note, no Bangla translation, no
+          // charging details, no extra description.
         ],
       ),
     );

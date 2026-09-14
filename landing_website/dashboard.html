@@ -8,6 +8,14 @@
   <meta name="description" content="Your Quiz App BD premium dashboard. Download the APK and manage your subscription." />
   <meta name="robots" content="noindex, nofollow" />
 
+  <!-- Cache-control: prevent the browser from showing a BFCache /
+       disk-cached version of the dashboard that may have stale
+       session state. The OTP-verify redirect appends a `?cb=` token
+       as a second line of defence. -->
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <meta http-equiv="Pragma" content="no-cache" />
+  <meta http-equiv="Expires" content="0" />
+
   <!-- Open Graph -->
   <meta property="og:type" content="website" />
   <meta property="og:title" content="Quiz App BD — Premium Dashboard" />

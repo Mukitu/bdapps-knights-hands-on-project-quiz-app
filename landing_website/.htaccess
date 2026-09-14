@@ -49,6 +49,16 @@ AddDefaultCharset UTF-8
     Header set Cache-Control "public, max-age=2592000, immutable"
   </FilesMatch>
 
+  # Dashboard MUST be served fresh — never cached. The dashboard
+  # reads the in-tab session and re-verifies with the server; a
+  # cached render would show stale state and could lock the user
+  # out or flash a bounce-back.
+  <FilesMatch "^(dashboard|index)\.html$">
+    Header set Cache-Control "no-store, no-cache, must-revalidate, max-age=0"
+    Header set Pragma "no-cache"
+    Header set Expires "0"
+  </FilesMatch>
+
   # APK download — must be downloadable (no X-Content-Type-Options block)
   <FilesMatch "\.apk$">
     Header set Content-Disposition "attachment"

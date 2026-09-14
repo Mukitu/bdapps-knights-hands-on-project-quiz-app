@@ -168,8 +168,28 @@ class BdAppsStatusCodes {
 }
 
 /// Subscription-state machine value (mirrors Swagger `subscriptionStatus`).
+///
+/// # Valid login states
+///
+/// The Flutter client treats **both** [registered] and
+/// [initialChargingPending] as a successful login. After a user completes
+/// OTP verification BDApps may return `INITIAL CHARGING PENDING` while the
+/// first subscription charge is still being processed; during that brief
+/// window the user must NOT be blocked from entering the dashboard or be
+/// asked to request another OTP. See
+/// [SubscriptionProvider.isSubscribed] and [isActive] for the canonical
+/// "is the user currently considered subscribed" predicate.
+///
+/// Any other server-reported status (UNREGISTERED, FAILED, NOT_SUBSCRIBED,
+/// …) falls through to [unknown] and is **not** a valid login state.
 enum BdSubscriptionStatus {
   registered,
+
+  /// `INITIAL CHARGING PENDING` — bdapps accepted the OTP and the user's
+  /// subscription record is created, but the first charge has not yet
+  /// completed. Treated identically to [registered] for routing /
+  /// gating purposes.
+  initialChargingPending,
   unregistered,
   unknown;
 
@@ -177,6 +197,8 @@ enum BdSubscriptionStatus {
     switch (raw?.toUpperCase()) {
       case 'REGISTERED':
         return BdSubscriptionStatus.registered;
+      case 'INITIAL CHARGING PENDING':
+        return BdSubscriptionStatus.initialChargingPending;
       case 'UNREGISTERED':
         return BdSubscriptionStatus.unregistered;
       default:
@@ -184,5 +206,15 @@ enum BdSubscriptionStatus {
     }
   }
 
-  bool get isActive => this == BdSubscriptionStatus.registered;
+  /// True for any server-reported state that means "the user is in".
+  ///
+  /// Currently this is exactly:
+  ///   * `REGISTERED`
+  ///   * `INITIAL CHARGING PENDING`
+  ///
+  /// No other status (UNREGISTERED, FAILED, NOT_SUBSCRIBED, …) counts
+  /// as active.
+  bool get isActive =>
+      this == BdSubscriptionStatus.registered ||
+      this == BdSubscriptionStatus.initialChargingPending;
 }

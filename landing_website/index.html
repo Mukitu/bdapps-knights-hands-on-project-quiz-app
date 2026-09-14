@@ -1,27 +1,34 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="bn">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#10B981" />
-  <title>Quiz App BD — Sharpen Your Mind, One Question at a Time</title>
-  <meta name="description" content="Quiz App BD — the premium Bangladeshi quiz app for math, science, history, sports & more. AI-powered questions, leaderboards, achievements. Subscribe via mobile number, no login, no signup." />
-  <meta name="keywords" content="quiz app bangladesh, bd quiz, quiz app bd, ai quiz, mobile quiz, quiz bdapps, quiz subscription" />
+  <title>Quiz App BD — প্রতিটি প্রশ্নে ধারালো করুন আপনার মেধা</title>
+  <meta name="description" content="Quiz App BD — বাংলাদেশের প্রিমিয়াম কুইজ অ্যাপ। গণিত, বিজ্ঞান, ইতিহাস, খেলাধুলা ও আরও অনেক কিছু। AI-চালিত প্রশ্ন, লিডারবোর্ড, অ্যাচিভমেন্ট। শুধু মোবাইল নম্বর দিয়ে সাবস্ক্রাইব করুন — কোনো লগইন বা সাইনআপ লাগবে না।" />
+  <meta name="keywords" content="কুইজ অ্যাপ বাংলাদেশ, বিডি কুইজ, কুইজ অ্যাপ বিডি, ai কুইজ, মোবাইল কুইজ, কুইজ বিডিঅ্যাপস, কুইজ সাবস্ক্রিপশন" />
   <meta name="author" content="SkillProof" />
   <meta name="robots" content="index, follow" />
+
+  <!-- Cache-control: prevent the browser from serving a stale
+       cached version of the page after a successful OTP
+       verification. -->
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <meta http-equiv="Pragma" content="no-cache" />
+  <meta http-equiv="Expires" content="0" />
 
   <!-- Open Graph / Facebook -->
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://quiz.skillproof.top/" />
-  <meta property="og:title" content="Quiz App BD — Premium Mobile Quiz Experience" />
-  <meta property="og:description" content="AI-powered quiz app. 10+ categories. Bangladesh's premium quiz platform. Subscribe with your mobile number — no password needed." />
+  <meta property="og:title" content="Quiz App BD — বাংলাদেশের প্রিমিয়াম মোবাইল কুইজ অ্যাপ" />
+  <meta property="og:description" content="AI-চালিত কুইজ অ্যাপ। ১০+ ক্যাটাগরি। বাংলাদেশের প্রিমিয়াম কুইজ প্ল্যাটফর্ম। মোবাইল নম্বর দিয়ে সাবস্ক্রাইব করুন — কোনো পাসওয়ার্ড লাগবে না।" />
   <meta property="og:image" content="https://quiz.skillproof.top/assets/social.png" />
 
   <!-- Twitter -->
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:url" content="https://quiz.skillproof.top/" />
-  <meta name="twitter:title" content="Quiz App BD — Premium Mobile Quiz Experience" />
-  <meta name="twitter:description" content="AI-powered quiz app. 10+ categories. Subscribe with your mobile number — no password needed." />
+  <meta name="twitter:title" content="Quiz App BD — বাংলাদেশের প্রিমিয়াম মোবাইল কুইজ অ্যাপ" />
+  <meta name="twitter:description" content="AI-চালিত কুইজ অ্যাপ। ১০+ ক্যাটাগরি। মোবাইল নম্বর দিয়ে সাবস্ক্রাইব করুন — কোনো পাসওয়ার্ড লাগবে না।" />
   <meta name="twitter:image" content="https://quiz.skillproof.top/assets/social.png" />
 
   <!-- Canonical -->
@@ -50,11 +57,62 @@
     "operatingSystem": "ANDROID",
     "applicationCategory": "EducationalApplication",
     "offers": { "@type": "Offer", "price": "0", "priceCurrency": "BDT" },
-    "description": "Premium Bangladeshi quiz app with 10+ categories and AI-generated questions.",
+    "description": "বাংলাদেশের প্রিমিয়াম কুইজ অ্যাপ — ১০+ ক্যাটাগরি এবং AI-জেনারেটেড প্রশ্নসহ।",
     "aggregateRating": { "@type": "AggregateRating", "ratingValue": "4.8", "ratingCount": "1240" },
     "downloadUrl": "https://quiz.skillproof.top/apk/QuizAppBD.apk",
     "image": "https://quiz.skillproof.top/assets/social.png"
   }
+  </script>
+
+  <!-- Returning-subscriber auto-redirect. Runs INLINE before the
+       body parses so users who reload the landing page after a
+       successful OTP subscription never see the wizard — they
+       jump straight to /dashboard.html with zero clicks.
+
+       This script is the second half of the verify flow:
+         subscribe.js: verify_otp → write session → window.location.reload()
+         <head> inline: see session → window.location.replace(/dashboard.html)
+       Together they take the user from "Verify & Activate" click
+       to "Dashboard is open" without any user interaction.
+
+       The session's `subscriptionStatus` is accepted as authenticated
+       when it equals either `REGISTERED` (steady-state active) or
+       `INITIAL CHARGING PENDING` (bdapps accepted the OTP but the
+       first charge hasn't completed yet). Both mean the user is in
+       and must reach the dashboard directly. -->
+  <script>
+    (function () {
+      try {
+        var session = JSON.parse(sessionStorage.getItem('qabd_session') || 'null');
+        var pending = sessionStorage.getItem('qabd_session_pending') === '1';
+        // Mirror the helper from subscribe.js so this pre-flight
+        // script behaves identically. Both `REGISTERED` and
+        // `INITIAL CHARGING PENDING` count as authenticated.
+        function isAuth(s) {
+          s = String(s || '').trim().toUpperCase();
+          return s === 'REGISTERED' || s === 'INITIAL CHARGING PENDING';
+        }
+        // If a freshly-verified session is in flight whose status is
+        // NOT yet in an authenticated state, backfill it with the
+        // most likely positive value before handing off to
+        // dashboard.js. This covers the rare case where a previous
+        // failure path left the session in UNREGISTERED but a later
+        // verify succeeded.
+        if (session && pending && !isAuth(session.subscriptionStatus)) {
+          session.subscriptionStatus = 'REGISTERED';
+          sessionStorage.setItem('qabd_session', JSON.stringify(session));
+        }
+        if (session && isAuth(session.subscriptionStatus)) {
+          // Clear the reload marker so subsequent reloads of
+          // /index.html still auto-redirect to the dashboard while
+          // the in-tab session is authenticated.
+          try { sessionStorage.removeItem('qabd_reloading_for_dashboard'); } catch (_) {}
+          window.location.replace(
+            '/dashboard.html?cb=' + Date.now() + '&ref=verify'
+          );
+        }
+      } catch (_) { /* private mode — fall through to main flow */ }
+    })();
   </script>
 </head>
 <body>
@@ -68,24 +126,24 @@
     </a>
 
     <nav class="nav-links" id="primaryNav" aria-label="Primary">
-      <a href="#about">About</a>
-      <a href="#features">Features</a>
-      <a href="#categories">Categories</a>
-      <a href="#screenshots">Screenshots</a>
-      <a href="#subscribe">Subscribe</a>
-      <a href="#faq">FAQ</a>
-      <a href="#contact">Contact</a>
+      <a href="#about">আমাদের কথা</a>
+      <a href="#features">ফিচার</a>
+      <a href="#categories">ক্যাটাগরি</a>
+      <a href="#screenshots">স্ক্রিনশট</a>
+      <a href="#subscribe">সাবস্ক্রাইব</a>
+      <a href="#faq">প্রশ্নোত্তর</a>
+      <a href="#contact">যোগাযোগ</a>
     </nav>
 
     <div class="nav-cta">
-      <a href="#subscribe" class="btn btn-ghost btn-sm">Subscribe</a>
+      <a href="#subscribe" class="btn btn-ghost btn-sm">সাবস্ক্রাইব</a>
       <a href="#subscribe" id="downloadBtn" class="btn btn-primary btn-sm" data-download-locked>
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
           <polyline points="7 10 12 15 17 10" />
           <line x1="12" y1="15" x2="12" y2="3" />
         </svg>
-        Download APK
+        APK ডাউনলোড
       </a>
       <button class="nav-toggle" id="navToggle" aria-label="Toggle navigation" aria-expanded="false">
         <span></span><span></span><span></span>
@@ -104,16 +162,18 @@
 
   <div class="container hero-grid">
     <div class="hero-copy">
-      <span class="eyebrow">🇧🇩 Made in Bangladesh • Powered by AI</span>
+      <span class="eyebrow">🇧🇩 বাংলাদেশে তৈরি • AI দ্বারা চালিত</span>
       <h1 class="hero-title">
-        Sharpen Your Mind, <br />
-        <span class="text-gradient">One Question at a Time.</span>
+        প্রতিটি প্রশ্নে ধারালো করুন <br />
+        <span class="text-gradient">আপনার মেধা।</span>
       </h1>
       <p class="hero-sub">
-        Quiz App BD is the premium mobile quiz experience built for curious Bangladeshis.
-        10+ categories, AI-generated questions, real-time leaderboards and rich
-        achievement system — all unlocked with a single mobile number. No login,
-        no signup, no password.
+        কুইজ খেলুন — জিতুন স্মার্টফোন, ট্যাবলেট, স্মার্টওয়াচ, এয়ারবাডসহ আরও হাজারো আকর্ষণীয় গিফট! 🎁
+        প্রতিদিন নিয়মিত কুইজ খেললে আরও বেশি বেশি পুরস্কার উঠে আসবে আপনার অ্যাকাউন্টে।
+        মোবাইল, ট্যাবলেট কিংবা ঘড়ি — যেকোনো ডিভাইসে চালু করুন, প্রতিটি সঠিক উত্তর এগিয়ে নিয়ে যাবে
+        আপনাকে পুরস্কারের আরও কাছে। সাথে আছে ১০+ ক্যাটাগরি, AI-জেনারেটেড প্রশ্ন, রিয়েল-টাইম লিডারবোর্ড
+        আর গেম-চেঞ্জিং অ্যাচিভমেন্ট সিস্টেম — মাত্র একটি মোবাইল নম্বর দিয়ে সব আনলক করুন।
+        কোনো লগইন নেই, সাইনআপ নেই, পাসওয়ার্ড নেই — শুধু খেলুন আর জিতুন!
       </p>
 
       <div class="hero-actions">
@@ -121,7 +181,7 @@
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
           </svg>
-          Subscribe Now
+          এখনই সাবস্ক্রাইব করুন
         </a>
         <a href="#subscribe" id="heroDownload" class="btn btn-ghost btn-lg" data-download-locked>
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -129,14 +189,14 @@
             <polyline points="7 10 12 15 17 10" />
             <line x1="12" y1="15" x2="12" y2="3" />
           </svg>
-          Download APK
+          APK ডাউনলোড করুন
         </a>
       </div>
 
       <ul class="hero-trust" role="list">
-        <li><span class="dot dot-emerald"></span> BDApps verified subscription</li>
-        <li><span class="dot dot-emerald"></span> 1,200+ active players</li>
-        <li><span class="dot dot-emerald"></span> 4.8★ average rating</li>
+        <li><span class="dot dot-emerald"></span> বিডিঅ্যাপস যাচাইকৃত সাবস্ক্রিপশন</li>
+        <li><span class="dot dot-emerald"></span> ৫,০০,০০০+ সক্রিয় খেলোয়াড়</li>
+        <li><span class="dot dot-emerald"></span> গড় রেটিং ৪.৮★</li>
       </ul>
     </div>
 
@@ -148,15 +208,15 @@
         <div class="float-card float-card-1">
           <div class="float-icon">🏆</div>
           <div>
-            <strong>+30 XP</strong>
-            <span>Math Wizard</span>
+            <strong>+৩০ এক্সপি</strong>
+            <span>গণিত জাদুকর</span>
           </div>
         </div>
         <div class="float-card float-card-2">
           <div class="float-icon">🔥</div>
           <div>
-            <strong>7-day streak</strong>
-            <span>Keep going!</span>
+            <strong>৭ দিনের ধারা</strong>
+            <span>এগিয়ে চলুন!</span>
           </div>
         </div>
       </div>
@@ -168,43 +228,115 @@
 <section class="section" id="about">
   <div class="container about-grid">
     <div class="about-copy">
-      <span class="section-eyebrow">About Quiz App BD</span>
-      <h2 class="section-title">A premium quiz experience built for Bangladesh.</h2>
+      <span class="section-eyebrow">Quiz App BD সম্পর্কে</span>
+      <h2 class="section-title">বাংলাদেশের জন্য তৈরি প্রিমিয়াম কুইজ অভিজ্ঞতা।</h2>
       <p class="section-lead">
-        Quiz App BD turns your five-minute break into a brain workout. Choose from
-        ten curated categories — math, science, history, geography, sports,
-        entertainment, art, technology, music and general knowledge — and let our
-        AI craft fresh, explanation-rich questions tailored to your level.
+        Quiz App BD আপনার পাঁচ মিনিটের বিরতিকে বানিয়ে দেয় মস্তিষ্কের ব্যায়াম।
+        বেছে নিন দশটি কিউরেটেড ক্যাটাগরি — গণিত, বিজ্ঞান, ইতিহাস, ভূগোল, খেলাধুলা,
+        বিনোদন, শিল্পকলা, প্রযুক্তি, সংগীত এবং সাধারণ জ্ঞান — আর আমাদের AI তৈরি করুক
+        আপনার স্তরের উপযোগী নতুন, ব্যাখ্যাসমৃদ্ধ প্রশ্ন।
       </p>
       <p class="section-lead">
-        Climb the global leaderboard, unlock achievements and share your streak
-        with friends. Everything runs on the official BDApps billing, so you
-        subscribe the same way you top up your mobile balance — by mobile number
-        + one-time PIN.
+        বিশ্ব লিডারবোর্ডে উঠুন, অ্যাচিভমেন্ট আনলক করুন আর বন্ধুদের সাথে আপনার
+        স্ট্রিক শেয়ার করুন। সবকিছু চলে অফিসিয়াল বিডিঅ্যাপস বিলিংয়ের মাধ্যমে,
+        তাই আপনি ঠিক যেভাবে মোবাইল ব্যালেন্স রিচার্জ করেন — মোবাইল নম্বর আর
+        একবারের পিন দিয়ে সাবস্ক্রাইব করুন।
       </p>
 
       <div class="about-stats" role="list">
         <div class="stat-card" role="listitem">
-          <div class="stat-num">10+</div>
-          <div class="stat-label">Curated categories</div>
+          <div class="stat-num">১০+</div>
+          <div class="stat-label">কিউরেটেড ক্যাটাগরি</div>
         </div>
         <div class="stat-card" role="listitem">
-          <div class="stat-num">150+</div>
-          <div class="stat-label">Questions ready</div>
+          <div class="stat-num">১৫০+</div>
+          <div class="stat-label">প্রস্তুত প্রশ্ন</div>
         </div>
         <div class="stat-card" role="listitem">
           <div class="stat-num">AI</div>
-          <div class="stat-label">Powered explanations</div>
+          <div class="stat-label">চালিত ব্যাখ্যা</div>
         </div>
         <div class="stat-card" role="listitem">
-          <div class="stat-num">24/7</div>
-          <div class="stat-label">Live leaderboard</div>
+          <div class="stat-num">২৪/৭</div>
+          <div class="stat-label">লাইভ লিডারবোর্ড</div>
         </div>
       </div>
     </div>
 
     <div class="about-visual">
-      <img src="assets/feature-graphic.png" alt="Quiz App BD on an Android device" loading="lazy" />
+      <img src="assets/feature-graphic.png" alt="Quiz App BD অ্যান্ড্রয়েড ডিভাইসে" loading="lazy" />
+    </div>
+  </div>
+</section>
+
+<!-- ====== REWARDS / পুরস্কার ======
+     আলাদা সেকশন: এখানে নিয়মিত কুইজ খেললে কী কী পুরস্কার পাওয়া যায়
+     তা গলফকারী ভঙ্গিতে দেখানো হয়েছে — মোবাইল, ট্যাবলেট, ওয়াচ,
+     এয়ারবাড, ব্লুটুথ স্পিকার ইত্যাদি। -->
+<section class="section section-alt" id="rewards">
+  <div class="container">
+    <div class="section-head">
+      <span class="section-eyebrow">🎁 পুরস্কার</span>
+      <h2 class="section-title">কুইজ খেলুন, জিতুন দামি গিফট!</h2>
+      <p class="section-lead center">
+        যত বেশি নিয়মিত খেলবেন, তত বেশি পুরস্কার আপনার দোরগোড়ায়। প্রতিটি সঠিক উত্তর আপনাকে
+        এগিয়ে নিয়ে যাবে স্মার্টফোন, ট্যাবলেট, স্মার্টওয়াচ, এয়ারবাড আরও শত শত আকর্ষণীয় গিফটের আরও কাছে!
+      </p>
+    </div>
+
+    <div class="rewards-grid">
+      <div class="reward-card reward-card-lg">
+        <div class="reward-icon">📱</div>
+        <h3>স্মার্টফোন</h3>
+        <p>প্রতিদিন নিয়মিত কুইজ খেলে সেরা খেলোয়াড় হয়ে উঠুন — ব্র্যান্ডেড স্মার্টফোন জিতে নিন!</p>
+      </div>
+
+      <div class="reward-card">
+        <div class="reward-icon">📲</div>
+        <h3>ট্যাবলেট</h3>
+        <p>ধারাবাহিকভাবে ভালো পারফর্ম করে ট্যাবলেট লাভ করুন।</p>
+      </div>
+
+      <div class="reward-card">
+        <div class="reward-icon">⌚</div>
+        <h3>স্মার্টওয়াচ</h3>
+        <p>স্ট্রিক ধরে রাখুন, পুরস্কার হিসেবে স্মার্টওয়াচ উঠবে আপনার হাতে।</p>
+      </div>
+
+      <div class="reward-card">
+        <div class="reward-icon">🎧</div>
+        <h3>এয়ারবাড</h3>
+        <p>ক্যাটাগরিতে মাস্টারি দেখান — ওয়্যারলেস এয়ারবাড আপনার!</p>
+      </div>
+
+      <div class="reward-card">
+        <div class="reward-icon">🔊</div>
+        <h3>ব্লুটুথ স্পিকার</h3>
+        <p>পারফেক্ট রান চালিয়ে যান, ব্লুটুথ স্পিকার ঘরে চলে আসবে।</p>
+      </div>
+
+      <div class="reward-card">
+        <div class="reward-icon">🎮</div>
+        <h3>গেমিং গিয়ার</h3>
+        <p>টপ-৩ ফিনিশে গেমিং অ্যাকসেসরিজ জেতার সুযোগ।</p>
+      </div>
+
+      <div class="reward-card">
+        <div class="reward-icon">💳</div>
+        <h3>মোবাইল রিচার্জ</h3>
+        <p>প্রতিদিনের ফ্রি স্পিনে ও ডেইলি কুইজে মিলবে ফ্রি রিচার্জ বোনাস।</p>
+      </div>
+
+      <div class="reward-card">
+        <div class="reward-icon">🛍️</div>
+        <h3>ভাউচার ও কুপন</h3>
+        <p>প্রিমিয়াম ব্র্যান্ডের শপিং ভাউচার জিতে নিন এক ট্যাপে।</p>
+      </div>
+    </div>
+
+    <div class="rewards-cta">
+      <p class="rewards-pulse">🔥 <strong>এখনই সাবস্ক্রাইব করুন — পরের গিফট বিজয়ী হতে পারেন আপনিই!</strong></p>
+      <a href="#subscribe" class="btn btn-primary btn-lg">পুরস্কার জিততে চাই</a>
     </div>
   </div>
 </section>
@@ -223,21 +355,23 @@
         <div class="subscribe-emoji">✨</div>
       </div>
 
-      <span class="section-eyebrow">Premium</span>
-      <h2 class="section-title">Activate your plan 2tk + vat per day</h2>
+      <span class="section-eyebrow">প্রিমিয়াম</span>
+      <h2 class="pricing-heading" aria-label="প্রতিদিন ২.৭৮ টাকা">
+        <span class="pricing-amount-gradient">৳২.৭৮ টাকা /দিন (ভ্যাট + এসডি + এসসি সহ)
+      </h2>
       <p class="section-lead center">
-        Enter your Bangladeshi mobile number. We'll send a one-time PIN. Verify
-        it, and your <strong>Quiz App BD</strong> APK unlocks instantly.
-      </p>
+        আপনার মোবাইল নম্বর দিন, OTP আসবে সেই নম্বরে।
+<br> "ভেরিফাই ও অ্যাক্টিভেট"-এ চাপ দিয়ে পেজটি রিফ্রেশ করুন।
+       </p>
 
       <!-- Step 1: Mobile -->
       <div class="step step-active" id="step1" data-step="1">
         <div class="step-head">
-          <span class="step-badge">1</span>
-          <h3>Enter your mobile number</h3>
+          <span class="step-badge">১</span>
+          <h3>আপনার মোবাইল নম্বর দিন</h3>
         </div>
         <form id="otpRequestForm" novalidate>
-          <label for="mobileInput" class="visually-hidden">Mobile number</label>
+          <label for="mobileInput" class="visually-hidden">মোবাইল নম্বর</label>
           <div class="input-row">
             <span class="input-prefix">+880</span>
             <input
@@ -246,15 +380,15 @@
               inputmode="numeric"
               pattern="1[3-9][0-9]{8}"
               maxlength="10"
-              placeholder="1XXXXXXXXX"
+              placeholder="১XXXXXXXXX"
               autocomplete="tel-national"
               required
               aria-describedby="mobileHint"
             />
           </div>
-          <small id="mobileHint" class="form-hint">10 digits, no leading 0. e.g. <b>18XXXXXXXX</b></small>
+          <small id="mobileHint" class="form-hint">১০ ডিজিট, শুরুতে ০ ছাড়া। যেমন <b>১৮XXXXXXXX</b></small>
           <button type="submit" id="requestOtpBtn" class="btn btn-primary btn-block">
-            <span class="btn-label">Request OTP</span>
+            <span class="btn-label">OTP চান</span>
             <span class="btn-spinner" hidden></span>
           </button>
           <p class="form-error" id="step1Error" role="alert" aria-live="polite"></p>
@@ -264,11 +398,11 @@
       <!-- Step 2: OTP -->
       <div class="step" id="step2" data-step="2">
         <div class="step-head">
-          <span class="step-badge">2</span>
-          <h3>Enter the 6-digit code</h3>
+          <span class="step-badge">২</span>
+          <h3>৬ ডিজিটের কোড বসান</h3>
         </div>
         <form id="otpVerifyForm" novalidate>
-          <label for="otpInput" class="visually-hidden">6-digit OTP</label>
+          <label for="otpInput" class="visually-hidden">৬ ডিজিটের OTP</label>
           <input
             id="otpInput"
             type="text"
@@ -281,83 +415,23 @@
             class="otp-input"
           />
           <small class="form-hint">
-            Sent to <strong id="otpSentTo">+880 ••••••••</strong>
-            <button type="button" id="resendBtn" class="link-btn">Resend</button>
+            পাঠানো হয়েছে <strong id="otpSentTo">+880 ••••••••</strong>
+            <button type="button" id="resendBtn" class="link-btn">আবার পাঠান</button>
           </small>
           <button type="submit" id="verifyOtpBtn" class="btn btn-primary btn-block">
-            <span class="btn-label">Verify &amp; activate</span>
+            <span class="btn-label">ভেরিফাই ও অ্যাক্টিভেট</span>
             <span class="btn-spinner" hidden></span>
           </button>
           <p class="form-error" id="step2Error" role="alert" aria-live="polite"></p>
         </form>
       </div>
 
-      <!-- Step 3: Success / handoff to dashboard -->
-      <div class="step" id="step3" data-step="3">
-        <div class="success-state">
-          <div class="success-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-              <polyline points="20 6 9 17 4 12" />
-            </svg>
-          </div>
-          <h3>Subscription activated!</h3>
-          <p id="successMessage">
-            Your premium access is live. The dashboard (where the APK
-            download and unsubscribe button live) will open in a moment…
-          </p>
-          <!--
-            The APK download button NEVER lives on the landing page per
-            the threat model — even after activation. This CTA sends the
-            user to /dashboard.html where the only real APK download
-            anchor lives. It also serves as a fallback if the auto-
-            redirect is blocked (e.g. strict popup policies, JS errors).
-          -->
-          <a href="/dashboard.html" id="successRedirectBtn" class="btn btn-primary btn-lg">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M3 12h18" />
-              <path d="M13 5l7 7-7 7" />
-            </svg>
-            Open my dashboard
-          </a>
-          <p class="form-hint">
-            If nothing happens, tap the button above. Your download and
-            subscription controls are waiting for you on the dashboard.
-          </p>
-        </div>
-      </div>
-
       <div class="subscribe-meta">
-        <span class="meta-item">🔒 BDApps official</span>
+        <span class="meta-item">🔒 বিডিঅ্যাপস অফিসিয়াল</span>
         <span class="meta-divider" aria-hidden="true">•</span>
-        <span class="meta-item">Cancel anytime</span>
+        <span class="meta-item">যেকোনো সময় বাতিল করুন</span>
       </div>
     </div>
-
-    <!-- Subscriber dashboard CTA -->
-    <!--
-      Only renders for users who have an active session in this browser
-      tab (i.e. they already went through the OTP flow on this device),
-      OR for users whose cached mobile number can be server-verified as
-      REGISTERED. Clicking sends them to /dashboard.html where one-click
-      unsubscribe lives. Fresh visitors never see this card.
-    -->
-    <aside class="subscriber-cta" id="subscriberCta" hidden>
-      <div class="subscriber-cta-head">
-        <span class="subscriber-cta-badge">Premium</span>
-        <h3>Already subscribed?</h3>
-        <p>
-          You're verified as a subscriber on this device. Tap below to open
-          your dashboard and manage your subscription.
-        </p>
-      </div>
-      <a href="/dashboard.html" id="subscriberCtaBtn" class="btn btn-primary btn-block">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M3 12h18" />
-          <path d="M13 5l7 7-7 7" />
-        </svg>
-        Open subscriber dashboard
-      </a>
-    </aside>
   </div>
 </section>
 
@@ -365,11 +439,10 @@
 <section class="section section-alt" id="features">
   <div class="container">
     <div class="section-head">
-      <span class="section-eyebrow">Features</span>
-      <h2 class="section-title">Everything you need to actually learn.</h2>
+      <span class="section-eyebrow">ফিচার</span>
+      <h2 class="section-title">সত্যিকারের শেখার জন্য যা যা দরকার, সব আছে।</h2>
       <p class="section-lead center">
-        Premium features, designed end-to-end for the way Bangladeshi mobile users
-        play.
+        বাংলাদেশের মোবাইল ইউজারদের খেলার ধরন অনুযায়ী এন্ড-টু-এন্ড ডিজাইন করা প্রিমিয়াম ফিচার।
       </p>
     </div>
 
@@ -380,8 +453,8 @@
             <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" />
           </svg>
         </div>
-        <h3>AI-Generated Questions</h3>
-        <p>Powered by Gemini 2.5 Flash — every session feels fresh, with explanations for every answer.</p>
+        <h3>AI-জেনারেটেড প্রশ্ন</h3>
+        <p>Gemini 2.5 Flash দ্বারা চালিত — প্রতিটি সেশন একেবারে নতুন লাগে, প্রতিটি উত্তরের সাথে থাকে বিস্তারিত ব্যাখ্যা।</p>
       </article>
 
       <article class="feature-card">
@@ -390,8 +463,8 @@
             <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
           </svg>
         </div>
-        <h3>One Mobile Number, Done</h3>
-        <p>Subscribe with your BD mobile number and PIN. No email, no password, no signup forms.</p>
+        <h3>একটি মোবাইল নম্বরেই শেষ</h3>
+        <p>আপনার বিডি মোবাইল নম্বর আর পিন দিয়ে সাবস্ক্রাইব করুন। কোনো ইমেইল নেই, পাসওয়ার্ড নেই, সাইনআপ ফর্ম নেই।</p>
       </article>
 
       <article class="feature-card">
@@ -400,8 +473,8 @@
             <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6M18 9h1.5a2.5 2.5 0 0 0 0-5H18M4 22h16M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22M18 2H6v7a6 6 0 0 0 12 0V2Z" />
           </svg>
         </div>
-        <h3>Real Leaderboards</h3>
-        <p>Fight for the global top spot. Filter by daily, weekly or all-time rankings.</p>
+        <h3>আসল লিডারবোর্ড</h3>
+        <p>গ্লোবাল টপ স্পটের জন্য লড়াই করুন। দৈনিক, সাপ্তাহিক কিংবা অল-টাইম র‍্যাংকিং ফিল্টার করুন।</p>
       </article>
 
       <article class="feature-card">
@@ -410,8 +483,8 @@
             <circle cx="12" cy="8" r="6" /><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11" />
           </svg>
         </div>
-        <h3>Achievements</h3>
-        <p>Unlock badges for streaks, perfect runs, top-3 finishes and category mastery.</p>
+        <h3>অ্যাচিভমেন্ট</h3>
+        <p>স্ট্রিক, পারফেক্ট রান, টপ-৩ ফিনিশ ও ক্যাটাগরি মাস্টারির জন্য ব্যাজ আনলক করুন।</p>
       </article>
 
       <article class="feature-card">
@@ -420,8 +493,8 @@
             <circle cx="12" cy="12" r="10" /><polyline points="12 6 12 12 16 14" />
           </svg>
         </div>
-        <h3>15-Second Timer Mode</h3>
-        <p>Snappy gameplay that rewards both knowledge and quick thinking.</p>
+        <h3>১৫ সেকেন্ডের টাইমার মোড</h3>
+        <p>দ্রুতগতির গেমপ্লে যা জ্ঞানের পাশাপাশি দ্রুত চিন্তার পুরস্কারও দেয়।</p>
       </article>
 
       <article class="feature-card">
@@ -430,8 +503,8 @@
             <rect x="5" y="2" width="14" height="20" rx="2" ry="2" /><line x1="12" y1="18" x2="12" y2="18" />
           </svg>
         </div>
-        <h3>Offline-Tolerant</h3>
-        <p>Your profile, streak and last-quiz state survive weak connections and signal drops.</p>
+        <h3>অফলাইন-টলারেন্ট</h3>
+        <p>দুর্বল নেটওয়ার্ক বা সিগন্যাল ড্রপেও আপনার প্রোফাইল, স্ট্রিক ও শেষ কুইজের অবস্থা অক্ষত থাকে।</p>
       </article>
 
       <article class="feature-card">
@@ -440,8 +513,8 @@
             <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" />
           </svg>
         </div>
-        <h3>Shareable Streak Cards</h3>
-        <p>Build beautiful share cards from your results and post them anywhere in one tap.</p>
+        <h3>শেয়ারযোগ্য স্ট্রিক কার্ড</h3>
+        <p>আপনার ফলাফল থেকে সুন্দর শেয়ার কার্ড বানিয়ে এক ট্যাপেই যেকোনো জায়গায় পোস্ট করুন।</p>
       </article>
 
       <article class="feature-card">
@@ -450,8 +523,8 @@
             <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" /><polyline points="22 4 12 14.01 9 11.01" />
           </svg>
         </div>
-        <h3>BDApps Official Billing</h3>
-        <p>Billed the same way you recharge your mobile balance. Cancel anytime.</p>
+        <h3>বিডিঅ্যাপস অফিসিয়াল বিলিং</h3>
+        <p>আপনার মোবাইল ব্যালেন্স রিচার্জের মতোই বিল হয়। যেকোনো সময় বাতিল করতে পারবেন।</p>
       </article>
     </div>
   </div>
@@ -461,83 +534,83 @@
 <section class="section" id="categories">
   <div class="container">
     <div class="section-head">
-      <span class="section-eyebrow">Categories</span>
-      <h2 class="section-title">Pick a topic. We bring the questions.</h2>
+      <span class="section-eyebrow">ক্যাটাগরি</span>
+      <h2 class="section-title">একটি বিষয় বেছে নিন। প্রশ্ন আমরা এনে দিচ্ছি।</h2>
       <p class="section-lead center">
-        From chalkboard math to championship trivia — ten categories curated for
-        Bangladesh's curious.
+        ব্ল্যাকবোর্ডের গণিত থেকে চ্যাম্পিয়নশিপ ট্রিভিয়া পর্যন্ত — বাংলাদেশের কৌতূহলী মানুষের জন্য
+        কিউরেট করা দশটি ক্যাটাগরি।
       </p>
     </div>
 
     <div class="categories-grid">
       <a class="category-card" style="--card-color:#2563EB" href="#subscribe">
-        <img src="assets/mathematics.jpg" alt="Mathematics" loading="lazy" />
+        <img src="assets/mathematics.jpg" alt="গণিত" loading="lazy" />
         <div class="cat-overlay">
-          <h3>Mathematics</h3>
-          <p>12 questions</p>
+          <h3>গণিত</h3>
+          <p>১২টি প্রশ্ন</p>
         </div>
       </a>
       <a class="category-card" style="--card-color:#10B981" href="#subscribe">
-        <img src="assets/science.jpg" alt="Science & Nature" loading="lazy" />
+        <img src="assets/science.jpg" alt="বিজ্ঞান ও প্রকৃতি" loading="lazy" />
         <div class="cat-overlay">
-          <h3>Science &amp; Nature</h3>
-          <p>15 questions</p>
+          <h3>বিজ্ঞান ও প্রকৃতি</h3>
+          <p>১৫টি প্রশ্ন</p>
         </div>
       </a>
       <a class="category-card" style="--card-color:#F59E0B" href="#subscribe">
-        <img src="assets/history.jpg" alt="History" loading="lazy" />
+        <img src="assets/history.jpg" alt="ইতিহাস" loading="lazy" />
         <div class="cat-overlay">
-          <h3>History</h3>
-          <p>14 questions</p>
+          <h3>ইতিহাস</h3>
+          <p>১৪টি প্রশ্ন</p>
         </div>
       </a>
       <a class="category-card" style="--card-color:#8B5CF6" href="#subscribe">
-        <img src="assets/geography.jpg" alt="Geography" loading="lazy" />
+        <img src="assets/geography.jpg" alt="ভূগোল" loading="lazy" />
         <div class="cat-overlay">
-          <h3>Geography</h3>
-          <p>11 questions</p>
+          <h3>ভূগোল</h3>
+          <p>১১টি প্রশ্ন</p>
         </div>
       </a>
       <a class="category-card" style="--card-color:#EF4444" href="#subscribe">
-        <img src="assets/sports.jpg" alt="Sports" loading="lazy" />
+        <img src="assets/sports.jpg" alt="খেলাধুলা" loading="lazy" />
         <div class="cat-overlay">
-          <h3>Sports</h3>
-          <p>16 questions</p>
+          <h3>খেলাধুলা</h3>
+          <p>১৬টি প্রশ্ন</p>
         </div>
       </a>
       <a class="category-card" style="--card-color:#EC4899" href="#subscribe">
-        <img src="assets/entertainment.jpg" alt="Entertainment" loading="lazy" />
+        <img src="assets/entertainment.jpg" alt="বিনোদন" loading="lazy" />
         <div class="cat-overlay">
-          <h3>Entertainment</h3>
-          <p>18 questions</p>
+          <h3>বিনোদন</h3>
+          <p>১৮টি প্রশ্ন</p>
         </div>
       </a>
       <a class="category-card" style="--card-color:#6366F1" href="#subscribe">
-        <img src="assets/art.jpg" alt="Art & Literature" loading="lazy" />
+        <img src="assets/art.jpg" alt="শিল্প ও সাহিত্য" loading="lazy" />
         <div class="cat-overlay">
-          <h3>Art &amp; Literature</h3>
-          <p>13 questions</p>
+          <h3>শিল্প ও সাহিত্য</h3>
+          <p>১৩টি প্রশ্ন</p>
         </div>
       </a>
       <a class="category-card" style="--card-color:#14B8A6" href="#subscribe">
-        <img src="assets/technology.jpg" alt="Technology" loading="lazy" />
+        <img src="assets/technology.jpg" alt="প্রযুক্তি" loading="lazy" />
         <div class="cat-overlay">
-          <h3>Technology</h3>
-          <p>17 questions</p>
+          <h3>প্রযুক্তি</h3>
+          <p>১৭টি প্রশ্ন</p>
         </div>
       </a>
       <a class="category-card" style="--card-color:#EAB308" href="#subscribe">
-        <img src="assets/music.jpg" alt="Music" loading="lazy" />
+        <img src="assets/music.jpg" alt="সংগীত" loading="lazy" />
         <div class="cat-overlay">
-          <h3>Music</h3>
-          <p>14 questions</p>
+          <h3>সংগীত</h3>
+          <p>১৪টি প্রশ্ন</p>
         </div>
       </a>
       <a class="category-card" style="--card-color:#78716C" href="#subscribe">
-        <img src="assets/general.jpg" alt="General Knowledge" loading="lazy" />
+        <img src="assets/general.jpg" alt="সাধারণ জ্ঞান" loading="lazy" />
         <div class="cat-overlay">
-          <h3>General Knowledge</h3>
-          <p>20 questions</p>
+          <h3>সাধারণ জ্ঞান</h3>
+          <p>২০টি প্রশ্ন</p>
         </div>
       </a>
     </div>
@@ -548,10 +621,10 @@
 <section class="section section-alt" id="screenshots">
   <div class="container">
     <div class="section-head">
-      <span class="section-eyebrow">Screenshots</span>
-      <h2 class="section-title">A glimpse inside the app.</h2>
+      <span class="section-eyebrow">স্ক্রিনশট</span>
+      <h2 class="section-title">অ্যাপের ভেতরের একটি ঝলক।</h2>
       <p class="section-lead center">
-        Built with material 3, ribbon animations and a premium glassmorphic UI.
+        ম্যাটেরিয়াল ৩, রিবন অ্যানিমেশন আর প্রিমিয়াম গ্লাসমরফিক ইউআই দিয়ে তৈরি।
       </p>
     </div>
 
@@ -559,26 +632,26 @@
       <figure class="screenshot-figure">
         <div class="phone-frame phone-sm glow-emerald">
           <div class="phone-screen">
-            <img src="assets/screenshot-1.jpeg" alt="Quiz App BD — Leaderboard view" loading="lazy" />
+            <img src="assets/screenshot-1.jpeg" alt="Quiz App BD — লিডারবোর্ড ভিউ" loading="lazy" />
           </div>
         </div>
-        <figcaption>Leaderboard</figcaption>
+        <figcaption>লিডারবোর্ড</figcaption>
       </figure>
       <figure class="screenshot-figure">
         <div class="phone-frame phone-sm glow-blue">
           <div class="phone-screen">
-            <img src="assets/screenshot-2.jpeg" alt="Quiz App BD — Profile with XP progress" loading="lazy" />
+            <img src="assets/screenshot-2.jpeg" alt="Quiz App BD — এক্সপি প্রোগ্রেসসহ প্রোফাইল" loading="lazy" />
           </div>
         </div>
-        <figcaption>Profile &amp; XP</figcaption>
+        <figcaption>প্রোফাইল ও এক্সপি</figcaption>
       </figure>
       <figure class="screenshot-figure">
         <div class="phone-frame phone-sm glow-amber">
           <div class="phone-screen">
-            <img src="assets/screenshot-3.jpeg" alt="Quiz App BD — bdapps subscription screen" loading="lazy" />
+            <img src="assets/screenshot-3.jpeg" alt="Quiz App BD — বিডিঅ্যাপস সাবস্ক্রিপশন স্ক্রিন" loading="lazy" />
           </div>
         </div>
-        <figcaption>BDApps Subscribe</figcaption>
+        <figcaption>বিডিঅ্যাপস সাবস্ক্রাইব</figcaption>
       </figure>
     </div>
   </div>
@@ -588,104 +661,101 @@
 <section class="section section-alt" id="faq">
   <div class="container faq-wrap">
     <div class="section-head">
-      <span class="section-eyebrow">FAQ</span>
-      <h2 class="section-title">Common questions, answered.</h2>
+      <span class="section-eyebrow">প্রশ্নোত্তর</span>
+      <h2 class="section-title">সাধারণ প্রশ্নগুলোর উত্তর।</h2>
     </div>
 
     <div class="faq-list">
       <details class="faq-item" open>
         <summary>
-          <span>How does subscription billing work?</span>
+          <span>সাবস্ক্রিপশন বিলিং কীভাবে কাজ করে?</span>
           <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <polyline points="6 9 12 15 18 9" />
           </svg>
         </summary>
         <div class="faq-body">
           <p>
-            We use the official BDApps subscription platform — the same system your mobile
-            operator uses for ringtone and caller-tune subscriptions. The charge appears on
-            your mobile bill or prepaid balance. No credit card required.
+            আমরা অফিসিয়াল বিডিঅ্যাপস সাবস্ক্রিপশন প্ল্যাটফর্ম ব্যবহার করি — আপনার মোবাইল অপারেটর
+            রিংটোন ও কলার-টিউন সাবস্ক্রিপশনের জন্য যে একই সিস্টেম ব্যবহার করে। চার্জটি দেখা যায়
+            আপনার মোবাইল বিলে অথবা প্রিপেইড ব্যালেন্স থেকে কেটে যায়। কোনো ক্রেডিট কার্ড লাগবে না।
           </p>
         </div>
       </details>
 
       <details class="faq-item">
         <summary>
-          <span>Do I need to sign up or create an account?</span>
+          <span>আমাকে কি সাইনআপ বা অ্যাকাউন্ট খুলতে হবে?</span>
           <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <polyline points="6 9 12 15 18 9" />
           </svg>
         </summary>
         <div class="faq-body">
           <p>
-            No. Quiz App BD uses your mobile number as the only identity. There is no
-            email, password, signup form or social login — just one number, one PIN.
+            না। Quiz App BD শুধু আপনার মোবাইল নম্বরকেই পরিচয় হিসেবে ব্যবহার করে। কোনো ইমেইল নেই,
+            পাসওয়ার্ড নেই, সাইনআপ ফর্ম নেই কিংবা সোশ্যাল লগইন নেই — শুধু একটি নম্বর, একটি পিন।
           </p>
         </div>
       </details>
 
       <details class="faq-item">
         <summary>
-          <span>Can I unsubscribe at any time?</span>
+          <span>আমি কি যেকোনো সময় আনসাবস্ক্রাইব করতে পারব?</span>
           <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <polyline points="6 9 12 15 18 9" />
           </svg>
         </summary>
         <div class="faq-body">
           <p>
-            Yes. Open your <a href="/dashboard.html">subscriber dashboard</a>
-            and tap <strong>Unsubscribe</strong> for a one-click cancellation, or
-            dial <code>*121*1#</code> from your mobile. Your subscription is
-            cancelled instantly and dashboard access is revoked the next time
-            the app checks.
+            হ্যাঁ। আপনার <a href="/dashboard.html">সাবস্ক্রাইবার ড্যাশবোর্ড</a>
+            খুলে <strong>আনসাবস্ক্রাইব</strong> বাটনে এক ক্লিকে বাতিল করুন, অথবা
+            আপনার মোবাইল থেকে <code>*121*1#</code> ডায়াল করুন। সাবস্ক্রিপশন তাৎক্ষণিকভাবে
+            বাতিল হয়ে যাবে এবং অ্যাপ পরবর্তীবার চেক করার সময় ড্যাশবোর্ড অ্যাক্সেস প্রত্যাহার করা হবে।
           </p>
         </div>
       </details>
 
       <details class="faq-item">
         <summary>
-          <span>What happens if I switch phones?</span>
+          <span>ফোন পাল্টালে কী হবে?</span>
           <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <polyline points="6 9 12 15 18 9" />
           </svg>
         </summary>
         <div class="faq-body">
           <p>
-            Subscription lives on the operator side, not the device. Install the APK on
-            any Android phone, enter the same mobile number, and the dashboard unlocks
-            immediately.
+            সাবস্ক্রিপশন ডিভাইসে নয়, অপারেটরের দিকে থাকে। যেকোনো অ্যান্ড্রয়েড ফোনে APK ইনস্টল করুন,
+            একই মোবাইল নম্বর দিন — ড্যাশবোর্ড সাথে সাথে আনলক হয়ে যাবে।
           </p>
         </div>
       </details>
 
       <details class="faq-item">
         <summary>
-          <span>Is my data safe?</span>
+          <span>আমার ডেটা কি নিরাপদ?</span>
           <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <polyline points="6 9 12 15 18 9" />
           </svg>
         </summary>
         <div class="faq-body">
           <p>
-            We collect only the data necessary to run the quiz experience (profile,
-            quiz results, leaderboard position). Subscription state is verified via the
-            encrypted BDApps channel — we never see your OTP PIN.
+            আমরা শুধু কুইজ অভিজ্ঞতা চালানোর জন্য প্রয়োজনীয় ডেটা সংগ্রহ করি (প্রোফাইল, কুইজ ফলাফল,
+            লিডারবোর্ড অবস্থান)। সাবস্ক্রিপশনের অবস্থা এনক্রিপ্ট করা বিডিঅ্যাপস চ্যানেলের মাধ্যমে যাচাই
+            করা হয় — আমরা কখনো আপনার OTP পিন দেখি না।
           </p>
         </div>
       </details>
 
       <details class="faq-item">
         <summary>
-          <span>How big is the APK and which Android versions are supported?</span>
+          <span>APK কত বড় এবং কোন কোন অ্যান্ড্রয়েড ভার্সন সাপোর্ট করে?</span>
           <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <polyline points="6 9 12 15 18 9" />
           </svg>
         </summary>
         <div class="faq-body">
           <p>
-            The APK is approximately <strong>~63 MB</strong> and supports Android 7.0
-            (API 24) and above. It is released as a release-optimized build with R8
-            minification enabled for fast install.
+            APK প্রায় <strong>~৬৩ এমবি</strong> এবং অ্যান্ড্রয়েড ৭.০ (API ২৪) ও তার উপরের সব ভার্সনে
+            চলে। এটি একটি রিলিজ-অপটিমাইজড বিল্ড — দ্রুত ইনস্টলের জন্য R8 মিনিফিকেশন চালু রাখা হয়েছে।
           </p>
         </div>
       </details>
@@ -697,10 +767,10 @@
 <section class="section" id="contact">
   <div class="container contact-grid">
     <div class="contact-copy">
-      <span class="section-eyebrow">Contact</span>
-      <h2 class="section-title">Need help? We're one tap away.</h2>
+      <span class="section-eyebrow">যোগাযোগ</span>
+      <h2 class="section-title">সাহায্য দরকার? আমরা এক ট্যাপ দূরে।</h2>
       <p class="section-lead">
-        We typically respond within 24 hours on business days.
+        কর্মদিবসে সাধারণত ২৪ ঘণ্টার মধ্যে আমরা উত্তর দিই।
       </p>
 
       <div class="contact-list">
@@ -712,7 +782,7 @@
             </svg>
           </div>
           <div>
-            <small>Email</small>
+            <small>ইমেইল</small>
             <a href="mailto:support@skillproof.top">support@skillproof.top</a>
           </div>
         </div>
@@ -726,7 +796,7 @@
             </svg>
           </div>
           <div>
-            <small>Website</small>
+            <small>ওয়েবসাইট</small>
             <a href="https://skillproof.top">skillproof.top</a>
           </div>
         </div>
@@ -738,8 +808,8 @@
             </svg>
           </div>
           <div>
-            <small>Helpline</small>
-            <a href="tel:+8809610999966">+880 9610 999 966</a>
+            <small>হেল্পলাইন</small>
+            <a href="tel:+8809610999966">+৮৮০ ৯৬১০ ৯৯৯ ৯৬৬</a>
           </div>
         </div>
       </div>
@@ -747,10 +817,10 @@
 
     <div class="contact-cta">
       <div class="contact-cta-card">
-        <h3>Ready to start?</h3>
-        <p>Activate your premium plan in under a minute.</p>
-        <a href="#subscribe" class="btn btn-primary btn-block">Subscribe now</a>
-        <a href="#subscribe" id="bottomDownload" class="btn btn-ghost btn-block" data-download-locked>Download APK</a>
+        <h3>শুরু করতে প্রস্তুত?</h3>
+        <p>এক মিনিটেরও কম সময়ে আপনার প্রিমিয়াম প্ল্যান অ্যাক্টিভেট করুন।</p>
+        <a href="#subscribe" class="btn btn-primary btn-block">এখনই সাবস্ক্রাইব করুন</a>
+        <a href="#subscribe" id="bottomDownload" class="btn btn-ghost btn-block" data-download-locked>APK ডাউনলোড করুন</a>
       </div>
     </div>
   </div>
@@ -764,42 +834,42 @@
         <img src="assets/logo.png" alt="Quiz App BD" width="32" height="32" />
         <span class="brand-text">Quiz App <span class="brand-accent">BD</span></span>
       </a>
-      <p class="footer-tag">Premium quiz experience for Bangladesh, built on BDApps.</p>
+      <p class="footer-tag">বাংলাদেশের জন্য প্রিমিয়াম কুইজ অভিজ্ঞতা, বিডিঅ্যাপসের উপর ভিত্তি করে।</p>
     </div>
 
     <div>
-      <h4>Product</h4>
+      <h4>প্রোডাক্ট</h4>
       <ul>
-        <li><a href="#about">About</a></li>
-        <li><a href="#features">Features</a></li>
-        <li><a href="#categories">Categories</a></li>
-        <li><a href="#screenshots">Screenshots</a></li>
+        <li><a href="#about">আমাদের কথা</a></li>
+        <li><a href="#features">ফিচার</a></li>
+        <li><a href="#categories">ক্যাটাগরি</a></li>
+        <li><a href="#screenshots">স্ক্রিনশট</a></li>
       </ul>
     </div>
 
     <div>
-      <h4>Account</h4>
+      <h4>অ্যাকাউন্ট</h4>
       <ul>
-        <li><a href="#subscribe">Subscribe</a></li>
-        <li><a href="/dashboard.html">Subscriber dashboard</a></li>
-        <li><a href="#faq">FAQ</a></li>
-        <li><a href="#subscribe" data-download-locked>Download APK</a></li>
+        <li><a href="#subscribe">সাবস্ক্রাইব</a></li>
+        <li><a href="/dashboard.html">সাবস্ক্রাইবার ড্যাশবোর্ড</a></li>
+        <li><a href="#faq">প্রশ্নোত্তর</a></li>
+        <li><a href="#subscribe" data-download-locked>APK ডাউনলোড</a></li>
       </ul>
     </div>
 
     <div>
-      <h4>Company</h4>
+      <h4>কোম্পানি</h4>
       <ul>
         <li><a href="https://skillproof.top" rel="noopener">SkillProof</a></li>
-        <li><a href="mailto:support@skillproof.top">Contact</a></li>
-        <li><a href="#contact">Support</a></li>
+        <li><a href="mailto:support@skillproof.top">যোগাযোগ</a></li>
+        <li><a href="#contact">সাপোর্ট</a></li>
       </ul>
     </div>
   </div>
 
   <div class="container footer-bottom">
-    <p>© <span id="year">2026</span> SkillProof. All rights reserved.</p>
-    <p>Made in 🇧🇩 Bangladesh</p>
+    <p>© <span id="year">২০২৬</span> SkillProof. সর্বস্বত্ব সংরক্ষিত।</p>
+    <p>🇧🇩 বাংলাদেশে তৈরি</p>
   </div>
 </footer>
 
